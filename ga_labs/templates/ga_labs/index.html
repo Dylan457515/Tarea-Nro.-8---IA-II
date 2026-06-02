@@ -1,0 +1,388 @@
+{% extends "ga_labs/base.html" %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all">
+    <div class="max-w-xl text-center md:text-left">
+        <span class="inline-block py-0.5 px-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-md text-[9px] font-bold jetbrains tracking-widest uppercase border border-indigo-100 dark:border-indigo-800 mb-1">
+            // Lab IA II — Facultad de Ingeniería
+        </span>
+        <h1 class="text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100 leading-none mb-1">
+            Algoritmos <span class="text-indigo-600 dark:text-indigo-400">Genéticos</span>
+        </h1>
+        <p class="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">Simuladores interactivos para explorar el aprendizaje evolutivo y la optimización estocástica.</p>
+    </div>
+</section>
+
+<!-- NAVIGATION -->
+<div class="sticky top-[88px] z-40 mb-6 p-1 bg-slate-200/30 dark:bg-slate-900/50 backdrop-blur-md rounded-xl border border-slate-300/40 dark:border-slate-800 max-w-fit mx-auto shadow-sm">
+    <div class="flex gap-1">
+        <button class="tab-btn px-4 py-1.5 font-bold text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg transition-all shadow-sm active text-[10px]" onclick="openTab(event, 'Lab1')">01 · Ruleta</button>
+        <button class="tab-btn px-4 py-1.5 font-bold text-slate-500 rounded-lg transition-all hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px]" onclick="openTab(event, 'Lab2')">02 · Torneo</button>
+        <button class="tab-btn px-4 py-1.5 font-bold text-slate-500 rounded-lg transition-all hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px]" onclick="openTab(event, 'Lab3')">03 · Crossover</button>
+        <button class="tab-btn px-4 py-1.5 font-bold text-slate-500 rounded-lg transition-all hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px]" onclick="openTab(event, 'Lab4')">04 · Mutación</button>
+        <button class="tab-btn px-4 py-1.5 font-bold text-slate-500 rounded-lg transition-all hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px]" 
+                onclick="openTab(event, 'Lab5')" 
+                ondblclick="revealSecretMenu()">05 · x² / Real</button>
+    </div>
+</div>
+
+<!-- SECRET MODAL -->
+<div id="secret-menu" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-[32px] p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800">
+        <h3 class="text-xl font-black mb-6 dark:text-white uppercase tracking-tighter text-center">Selección de Problema</h3>
+        <div class="space-y-4">
+            <button onclick="setProblem('x2')" class="w-full p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300 font-bold text-left hover:scale-[1.02] transition-transform">
+                <span class="block text-lg leading-tight dark:text-white">f(x) = x²</span>
+                <span class="text-[10px] opacity-60 uppercase font-black tracking-widest">Matemático / Académico</span>
+            </button>
+            <button onclick="setProblem('mochila')" class="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-bold text-left hover:border-indigo-500 transition-colors">
+                <span class="block text-lg leading-tight dark:text-white">📦 La Mochila</span>
+                <span class="text-[10px] opacity-60 uppercase font-black tracking-widest">Optimización de Recursos</span>
+            </button>
+        </div>
+        <button onclick="closeSecretMenu()" class="mt-8 w-full py-3 text-[10px] font-black text-slate-400 uppercase tracking-[4px] hover:text-slate-600 transition-colors">Cerrar</button>
+    </div>
+</div>
+
+<div class="min-h-[60vh] pb-20">
+    <!-- Lab 1: Ruleta -->
+    <div id="Lab1" class="tab-content active animate-in fade-in zoom-in-95 duration-500">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+            <div class="xl:col-span-4 space-y-4">
+                <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:bg-slate-900/50">
+                    <h2 class="text-lg font-black text-slate-900 dark:text-slate-100 mb-1">Selección Ruleta</h2>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mb-6 italic italic leading-relaxed">Probabilidad proporcional al fitness.</p>
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center"><label class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Población</label><span class="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded text-[9px] font-bold" id="r1-nv">6</span></div>
+                            <input type="range" id="r1-n" min="3" max="8" value="6" class="w-full accent-indigo-600 cursor-pointer" oninput="document.getElementById('r1-nv').innerText = this.value">
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center"><label class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">ADN Length</label><span class="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded text-[9px] font-bold" id="r1-gv">8</span></div>
+                            <input type="range" id="r1-g" min="4" max="10" value="8" class="w-full accent-indigo-600 cursor-pointer" oninput="document.getElementById('r1-gv').innerText = this.value">
+                        </div>
+                        <button onclick="ejecutarRuleta()" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-black uppercase tracking-widest text-[9px] shadow-lg hover:bg-indigo-700 dark:hover:bg-indigo-500 transition-all">EJECUTAR CICLO</button>
+                    </div>
+                </div>
+                <div id="res-ruleta" class="terminal-log h-[220px] overflow-y-auto border-l-4 border-indigo-500 text-[10px]"><span class="log-meta">// Kernel initialized.</span></div>
+            </div>
+            <div class="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-y-auto max-h-[500px]">
+                    <div class="text-[8px] font-black text-slate-300 dark:text-slate-700 uppercase tracking-[4px] mb-4">Initial Population</div>
+                    <div id="viz-ruleta-list" class="space-y-2"></div>
+                </div>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl flex items-center justify-center"><canvas id="chartRuleta"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lab 2: Torneo -->
+    <div id="Lab2" class="tab-content animate-in fade-in zoom-in-95 duration-500">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div class="xl:col-span-4 space-y-4">
+                <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:bg-slate-900/50">
+                    <h2 class="text-lg font-black text-slate-900 dark:text-slate-100 mb-1">Selección Torneo</h2>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mb-6 italic italic leading-relaxed">Supervivencia por duelo local.</p>
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center"><label class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Población</label><span class="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded text-[9px] font-bold" id="r2-nv">8</span></div>
+                            <input type="range" id="r2-n" min="4" max="10" value="8" class="w-full accent-emerald-600 cursor-pointer" oninput="document.getElementById('r2-nv').innerText = this.value">
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center"><label class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Size K</label><span class="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded text-[9px] font-bold" id="r2-kv">3</span></div>
+                            <input type="range" id="r2-k" min="2" max="5" value="3" class="w-full accent-emerald-600 cursor-pointer" oninput="document.getElementById('r2-kv').innerText = this.value">
+                        </div>
+                        <button onclick="ejecutarTorneo()" class="w-full py-3 bg-emerald-600 text-white rounded-xl font-black uppercase tracking-widest text-[9px] shadow-lg hover:bg-emerald-700 dark:hover:bg-emerald-500 transition-all">INICIAR BATALLA</button>
+                    </div>
+                </div>
+                <div id="res-torneo" class="terminal-log h-[220px] overflow-y-auto border-l-4 border-emerald-500 text-[10px]"><span class="log-meta">// Arena ready.</span></div>
+            </div>
+            <div class="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-900/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-y-auto max-h-[500px]">
+                    <div class="text-[8px] font-black text-slate-300 dark:text-slate-700 uppercase tracking-[4px] mb-4">Contenders</div>
+                    <div id="viz-torneo-list" class="space-y-2"></div>
+                </div>
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl flex items-center justify-center"><canvas id="chartTorneo"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lab 3: Crossover -->
+    <div id="Lab3" class="tab-content animate-in fade-in zoom-in-95 duration-500">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div class="xl:col-span-3 space-y-4">
+                <div class="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:bg-slate-900/50">
+                    <h2 class="text-lg font-black text-slate-900 dark:text-slate-100 mb-1">Recombinación</h2>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mb-6 italic italic leading-relaxed">Intercambio de ADN.</p>
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center"><label class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">DNA Size</label><span class="bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded text-[9px] font-bold" id="r3-gv">8</span></div>
+                            <input type="range" id="r3-g" min="4" max="12" value="8" class="w-full accent-amber-500 cursor-pointer" oninput="document.getElementById('r3-gv').innerText = this.value">
+                        </div>
+                        <button onclick="ejecutarCrossover()" class="w-full py-4 bg-amber-500 text-white rounded-xl font-black uppercase tracking-widest text-[9px] shadow-lg hover:bg-amber-600 transition-all">MEZCLAR ADN</button>
+                    </div>
+                </div>
+            </div>
+            <div class="xl:col-span-9 bg-white dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-y-auto max-h-[75vh]">
+                <div id="res-crossover" class="w-full space-y-10 text-center">
+                    <span class="opacity-10 py-10 uppercase tracking-[10px] text-[10px] font-black jetbrains italic italic">DNA_STANDBY</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lab 4: Mutación -->
+    <div id="Lab4" class="tab-content animate-in fade-in zoom-in-95 duration-500">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-5xl mx-auto">
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900/50 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 flex flex-col justify-center">
+                <h2 class="text-lg font-black text-slate-900 dark:text-slate-100 mb-1">Mutación</h2>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 mb-4 italic italic leading-relaxed">Errores aleatorios.</p>
+                <div class="space-y-6">
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center"><label class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Genes</label><span class="bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 px-2 py-0.5 rounded text-[9px] font-bold" id="r4-gv">12</span></div>
+                        <input type="range" id="r4-g" min="6" max="16" value="12" class="w-full accent-rose-500 cursor-pointer" oninput="document.getElementById('r4-gv').innerText = this.value">
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center"><label class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Probabilidad</label><span class="bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 px-2 py-0.5 rounded text-[9px] font-bold" id="r4-pv">15%</span></div>
+                        <input type="range" id="r4-p" min="1" max="50" value="15" class="w-full accent-rose-500 cursor-pointer" oninput="document.getElementById('r4-pv').innerText = this.value + '%'">
+                    </div>
+                    <button onclick="ejecutarMutacion()" class="w-full py-4 bg-rose-500 text-white rounded-xl font-black uppercase tracking-widest text-[9px] shadow-lg hover:bg-rose-600 transition-all">INICIALIZAR</button>
+                </div>
+            </div>
+            <div class="lg:col-span-8 space-y-4">
+                <div id="viz-mutacion" class="bg-slate-900 p-8 rounded-3xl shadow-xl flex flex-col justify-center items-center gap-8 min-h-[220px] border border-slate-800"></div>
+                <div id="log-mutacion" class="terminal-log min-h-[80px] border-l-4 border-rose-500 text-[10px]"><span class="log-meta">// Scanner ready.</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lab 5: OneMax / Multi-Problem -->
+    <div id="Lab5" class="tab-content animate-in fade-in zoom-in-95 duration-500">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <div class="xl:col-span-3 space-y-4">
+                <div class="bg-slate-900 p-6 rounded-3xl text-white shadow-xl relative overflow-hidden border border-slate-800">
+                    <h2 class="text-lg font-black uppercase tracking-tighter mb-4 leading-none"><span id="l5-title">EVOLUTION</span><br><span class="text-indigo-400">ENGINE</span></h2>
+                    <p id="l5-desc" class="text-[10px] opacity-70 mb-8 italic italic leading-relaxed"><strong>El Lab 5 trata sobre</strong> la resolución de <code class="text-white font-bold">f(x) = x²</code>.</p>
+                    <div class="space-y-6">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-[8px] font-bold uppercase opacity-60"><span>Population</span><span id="r5-nv">10</span></div>
+                            <input type="range" id="r5-n" min="4" max="20" step="2" value="10" class="w-full accent-indigo-400 cursor-pointer" oninput="document.getElementById('r5-nv').innerText = this.value">
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-[8px] font-bold uppercase opacity-60"><span>Generations</span><span id="r5-gv">30</span></div>
+                            <input type="range" id="r5-g" min="5" max="100" step="5" value="30" class="w-full accent-indigo-400 cursor-pointer" oninput="document.getElementById('r5-gv').innerText = this.value">
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-[8px] font-bold uppercase opacity-60"><span>Mutation</span><span id="r5-mv">5%</span></div>
+                            <input type="range" id="r5-m" min="1" max="30" value="5" class="w-full accent-indigo-400 cursor-pointer" oninput="document.getElementById('r5-mv').innerText = this.value + '%'">
+                        </div>
+                        <button onclick="ejecutarCompleto()" class="w-full py-4 bg-indigo-500 text-white rounded-xl font-black uppercase text-[9px] tracking-widest shadow-xl hover:bg-indigo-400 transition-all">LAUNCH_LOOP</button>
+                    </div>
+                </div>
+                <div id="log-ag" class="terminal-log h-[250px] overflow-y-auto text-[9px] border-l-4 border-indigo-400">
+                    <span class="log-meta">// Ready for optimization...</span>
+                </div>
+            </div>
+            <div class="xl:col-span-9 flex flex-col gap-6">
+                <div class="bg-white dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl h-[420px] relative text-center flex items-center justify-center">
+                    <canvas id="chartCompleto"></canvas>
+                </div>
+                
+                <div id="l5-real-results" class="hidden animate-in slide-in-from-bottom-5 duration-500 bg-white dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-left">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 bg-emerald-500 text-white rounded-xl flex items-center justify-center text-lg shadow-lg">🏆</span>
+                                <div><h3 class="text-sm font-black dark:text-white uppercase">Mejor Configuración</h3><p class="text-[9px] text-slate-500 italic">Mochila optimizada</p></div>
+                            </div>
+                            <div id="l5-items" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-950/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 text-left">
+                            <div class="flex justify-between items-center"><span class="text-[8px] font-black text-slate-400 uppercase tracking-widest">Peso</span><span id="l5-peso-val" class="text-xs font-black dark:text-white">0/10kg</span></div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div id="l5-peso-bar" class="h-full bg-emerald-500 transition-all duration-1000" style="width: 0%"></div></div>
+                            <div class="flex justify-between items-center pt-1"><span class="text-[8px] font-black text-slate-400 uppercase tracking-widest">Valor Final</span><span id="l5-valor-val" class="text-xl font-black text-indigo-600 dark:text-indigo-400">$0</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="res-completo" class="grid grid-cols-2 md:grid-cols-5 gap-3 p-3 bg-slate-50 dark:bg-slate-950/50 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-inner max-h-[120px] overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentProblem = 'x2';
+    let chartRuleta, chartTorneo, chartCompleto;
+
+    function revealSecretMenu() { document.getElementById('secret-menu').classList.remove('hidden'); }
+    function closeSecretMenu() { document.getElementById('secret-menu').classList.add('hidden'); }
+    
+    function setProblem(type) {
+        currentProblem = type;
+        const title = document.getElementById('l5-title');
+        const desc = document.getElementById('l5-desc');
+        if (type === 'mochila') { title.innerText = 'MOCHILA'; desc.innerHTML = '<strong>El Lab 5 trata sobre</strong> el Problema de la Mochila.'; }
+        else { title.innerText = 'EVOLUTION'; desc.innerHTML = '<strong>El Lab 5 trata sobre</strong> la resolución de <code class="text-white font-bold">f(x) = x²</code>.'; }
+        document.getElementById('l5-real-results').classList.add('hidden');
+        document.getElementById('res-completo').innerHTML = '';
+        if (chartCompleto) chartCompleto.destroy();
+        closeSecretMenu();
+    }
+
+    const getCookie = (name) => {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    };
+
+    function renderGeneMatrix(dnaStr, mutatedIndices = []) {
+        let html = '<div class="gene-box scale-[0.6] md:scale-[0.75] origin-left transition-colors">';
+        dnaStr.split("").forEach((bit, i) => {
+            let cls = bit === '1' ? 'gene-1' : 'gene-0';
+            if (mutatedIndices.includes(i)) cls = 'gene-mutated';
+            html += `<div class="gene-cell ${cls}">${bit}</div>`;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.font.family = 'Space Grotesk';
+    function getChartColors() { const isDark = document.documentElement.classList.contains('dark'); return { grid: isDark ? '#1e293b' : '#f1f5f9', text: isDark ? '#94a3b8' : '#64748b' }; }
+    window.addEventListener('theme-changed', () => { if (chartRuleta) updateChartTheme(chartRuleta); if (chartTorneo) updateChartTheme(chartTorneo); if (chartCompleto) updateChartTheme(chartCompleto); });
+    function updateChartTheme(chart) {
+        const colors = getChartColors();
+        if (chart.options.scales) {
+            if (chart.options.scales.x) { chart.options.scales.x.grid.color = colors.grid; chart.options.scales.x.ticks.color = colors.text; }
+            if (chart.options.scales.y) { chart.options.scales.y.grid.color = colors.grid; chart.options.scales.y.ticks.color = colors.text; }
+        }
+        chart.update();
+    }
+
+    async function ejecutarRuleta() {
+        const n = document.getElementById('r1-n').value;
+        const g = document.getElementById('r1-g').value;
+        const resp = await fetch('/api/ruleta/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ n: n, g: g }) });
+        const data = await resp.json();
+        let vizP = "";
+        data.poblacion.forEach((dna, i) => {
+            vizP += `<div class="flex items-center justify-between p-1 border-b border-slate-50 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all rounded">
+                <div class="flex items-center gap-1.5"><span class="text-[7px] font-black text-slate-300 dark:text-slate-700 jetbrains">ID_${i+1}</span> ${renderGeneMatrix(dna)}</div>
+                <div class="flex items-center gap-1"><span class="text-[9px] font-black text-indigo-600 dark:text-indigo-400 jetbrains bg-indigo-50 dark:bg-indigo-900/30 px-1.5 py-0.5 rounded">F=${data.fitness_vals[i]}</span></div>
+            </div>`;
+        });
+        document.getElementById('viz-ruleta-list').innerHTML = vizP;
+        let log = '<span class="log-accent">// Selection Trace</span><br><br>';
+        data.selecciones.forEach((s, i) => { log += `<div class="mb-1"><span class="log-meta">PICK_${i+1}:</span> SELECTED <span class="log-success font-bold">IND_${s.id}</span> [F=${s.fitness}]</div>`; });
+        document.getElementById('res-ruleta').innerHTML = log;
+        const ctx = document.getElementById('chartRuleta').getContext('2d');
+        if (chartRuleta) chartRuleta.destroy();
+        chartRuleta = new Chart(ctx, { type: 'pie', data: { labels: data.labels, datasets: [{ data: data.data, backgroundColor: ['#4f46e5', '#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe', '#e0e7ff', '#10b981', '#fbbf24'], borderWidth: 6, borderColor: document.documentElement.classList.contains('dark') ? '#0f172a' : '#fff' }] }, options: { plugins: { legend: { display: false } } } });
+        updateChartTheme(chartRuleta);
+    }
+
+    async function ejecutarTorneo() {
+        const n = document.getElementById('r2-n').value;
+        const k = document.getElementById('r2-k').value;
+        const resp = await fetch('/api/torneo/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ n: n, k: k }) });
+        const data = await resp.json();
+        let vizP = "";
+        data.poblacion.forEach((dna, i) => {
+            vizP += `<div class="flex items-center justify-between p-1 border-b border-slate-50 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all rounded">
+                <div class="flex items-center gap-1.5"><span class="text-[7px] font-black text-slate-300 dark:text-slate-700 jetbrains">ID_${i+1}</span> ${renderGeneMatrix(dna)}</div>
+                <span class="text-[9px] font-black text-emerald-600 dark:text-emerald-400 jetbrains bg-emerald-50 dark:bg-emerald-900/30 px-1.5 py-0.5 rounded">F=${data.fitness_vals[i]}</span>
+            </div>`;
+        });
+        document.getElementById('viz-torneo-list').innerHTML = vizP;
+        let log = `<span class="log-accent">// Competitive Arena K=${k}</span><br><br>`;
+        data.rondas.forEach((r, i) => { log += `<div class="mb-2 border-l-2 border-slate-700 pl-3"><span class="log-meta text-[9px]">ROUND_${i+1}:</span> <span class="text-slate-500 text-[8px]">[IDs: ${r.participantes_ids.join(',')}]</span><br><span class="log-success font-bold text-[10px]">>> WINNER: ID_${r.ganador_id}</span></div>`; });
+        document.getElementById('res-torneo').innerHTML = log;
+        const ctx = document.getElementById('chartTorneo').getContext('2d');
+        if (chartTorneo) chartTorneo.destroy();
+        chartTorneo = new Chart(ctx, { type: 'bar', data: { labels: data.labels, datasets: [{ data: data.data, backgroundColor: data.labels.map(() => document.documentElement.classList.contains('dark') ? '#1e293b' : '#cbd5e1'), borderRadius: 6, hoverBackgroundColor: '#10b981', barThickness: 25 }] }, options: { scales: { y: { display: true, beginAtZero: true, grid: { color: document.documentElement.classList.contains('dark') ? '#1e293b' : '#f1f5f9' }, ticks: { font: { size: 8 } } }, x: { grid: { display: false }, ticks: { font: { size: 8 } } } }, plugins: { legend: { display: false } } } });
+        updateChartTheme(chartTorneo);
+    }
+
+    async function ejecutarCrossover() {
+        const g = document.getElementById('r3-g').value;
+        const resp = await fetch('/api/crossover/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ g: g }) });
+        const data = await resp.json();
+        const renderCrossoverBlock = (title, h1, h2, sub) => `
+            <div class="flex flex-col items-center gap-4 w-full animate-in slide-in-from-right duration-500">
+                <div class="text-[7px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-slate-900 px-2 py-0.5 rounded-full border border-slate-100 dark:border-slate-800">${title} | <span class="text-amber-600">${sub}</span></div>
+                <div class="flex justify-center gap-8 md:gap-16">
+                    <div class="flex flex-col items-center gap-1"><span class="text-[6px] font-black text-indigo-400 uppercase">OFF_01</span>${renderGeneMatrix(h1.join(''))}</div>
+                    <div class="flex flex-col items-center gap-1"><span class="text-[6px] font-black text-rose-400 uppercase">OFF_02</span>${renderGeneMatrix(h2.join(''))}</div>
+                </div>
+            </div>
+        `;
+        document.getElementById('res-crossover').innerHTML = `
+            <div class="flex flex-col items-center gap-4 mb-2 p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl relative scale-90">
+                <div class="absolute top-2 left-4 text-[7px] font-black text-slate-600 uppercase tracking-widest jetbrains">Source_Material</div>
+                <div class="flex justify-center gap-12 md:gap-24">
+                    <div class="flex flex-col items-center gap-2"><span class="text-[7px] font-black text-slate-500 uppercase">Parent_A</span>${renderGeneMatrix(data.p1.join(''))}</div>
+                    <div class="flex flex-col items-center gap-2"><span class="text-[7px] font-black text-slate-500 uppercase">Parent_B</span>${renderGeneMatrix(data.p2.join(''))}</div>
+                </div>
+            </div>
+            ${renderCrossoverBlock('Single-Point', data.one_point.h1, data.one_point.h2, 'POS:' + data.one_point.pt)}
+            <div class="h-px bg-slate-100 dark:bg-slate-800 w-full opacity-50"></div>
+            ${renderCrossoverBlock('Double-Point', data.two_point.h1, data.two_point.h2, 'Internal')}
+            <div class="h-px bg-slate-100 dark:bg-slate-800 w-full opacity-50"></div>
+            ${renderCrossoverBlock('Uniform Shuffling', data.uniform.h1, data.uniform.h2, 'Bitwise')}
+        `;
+    }
+
+    async function ejecutarMutacion() {
+        const g = document.getElementById('r4-g').value;
+        const p = document.getElementById('r4-p').value;
+        const resp = await fetch('/api/mutacion/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ g: g, p: p }) });
+        const data = await resp.json();
+        document.getElementById('viz-mutacion').innerHTML = `
+            <div class="flex flex-col gap-10 items-center animate-in zoom-in-95 duration-500">
+                <div class="flex flex-col items-center gap-2 text-slate-400 opacity-40"><span class="text-[8px] font-black uppercase">Original_DNA</span>${renderGeneMatrix(data.original.join(''))}</div>
+                <div class="flex flex-col items-center gap-4 scale-110"><span class="text-[8px] font-black text-rose-500 uppercase jetbrains tracking-widest animate-pulse">Mutated_DNA</span>${renderGeneMatrix(data.mutado.join(''), data.posiciones)}</div>
+            </div>
+        `;
+        document.getElementById('log-mutacion').innerHTML = `<span class="log-meta text-[9px]">// Target Mutation = ${data.prob.toFixed(2)}</span><br><span class="log-success font-bold text-[10px]">>> DETECTED CHANGES: ${data.num_mutaciones}</span><br><span class="log-accent text-[9px]">AFFECTED_LOCI: [${data.posiciones.join(', ') || 'NONE'}]</span>`;
+    }
+
+    async function ejecutarCompleto() {
+        const n = document.getElementById('r5-n').value;
+        const g = document.getElementById('r5-g').value;
+        const m = document.getElementById('r5-m').value;
+        const resp = await fetch('/api/completo/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') }, body: JSON.stringify({ n: n, g: g, m: m, problem_type: currentProblem }) });
+        const data = await resp.json();
+        let log = `<span class="log-accent text-[10px] font-bold">// ${currentProblem.toUpperCase()} Run Output</span><br>`;
+        data.log_steps.forEach(s => {
+            log += `<div class="text-[8px] mt-0.5 opacity-80 jetbrains"><span class="log-meta">G_${String(s.gen).padStart(2,'0')}:</span> BEST=${s.best.toFixed(1)} <span class="opacity-30">AVG=${s.avg.toFixed(1)}</span></div>`;
+        });
+        document.getElementById('log-ag').innerHTML = log;
+        const ctx = document.getElementById('chartCompleto').getContext('2d');
+        if (chartCompleto) chartCompleto.destroy();
+        chartCompleto = new Chart(ctx, { type: 'line', data: { labels: data.labels.map(l => 'G'+(l+1)), datasets: [ { data: data.fitness_max, label: 'Best', borderColor: '#4f46e5', borderWidth: 5, pointRadius: 0, tension: 0.4, fill: true, backgroundColor: 'rgba(79, 70, 229, 0.05)' }, { data: data.fitness_prom, label: 'Average', borderColor: '#cbd5e1', borderWidth: 2, borderDash: [4, 4], pointRadius: 0, tension: 0.4 } ] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: false, ticks: { font: { size: 8 } } }, x: { ticks: { font: { size: 8 } } } }, plugins: { legend: { display: false } } } });
+        updateChartTheme(chartCompleto);
+        const resultsInfo = document.getElementById('l5-real-results');
+        if (currentProblem === 'mochila') {
+            resultsInfo.classList.remove('hidden');
+            document.getElementById('l5-items').innerHTML = data.extra.objetos.map(obj => `<span class="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-[8px] font-black rounded-lg border border-indigo-100 dark:border-indigo-800 truncate">${obj}</span>`).join('');
+            document.getElementById('l5-peso-val').innerText = `${data.extra.peso}/10kg`;
+            document.getElementById('l5-peso-bar').style.width = `${(data.extra.peso / 10) * 100}%`;
+            document.getElementById('l5-valor-val').innerText = `$${data.mejor_final.fit}`;
+        } else {
+            resultsInfo.classList.add('hidden');
+        }
+        document.getElementById('res-completo').innerHTML = data.ultima_poblacion.map(ind => `<div class="bg-white dark:bg-slate-900 p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-center font-black jetbrains text-[8px] text-indigo-500 shadow-sm transition-all truncate hover:scale-105">${ind}</div>`).join('');
+    }
+</script>
+{% endblock %}

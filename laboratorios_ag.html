@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorios — Algoritmos Genéticos</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080e14;
+    --surface: #0d1520;
+    --surface2: #111d2e;
+    --border: #1e3050;
+    --green: #00e676;
+    --green-dim: #00b85a;
+    --green-glow: rgba(0,230,118,0.12);
+    --text: #e8f4ff;
+    --muted: #6b8aaa;
+    --accent: #00cfff;
+    --warn: #ffaa00;
+    --red: #ff5252;
+    --code-bg: #060d16;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,14,20,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--green); letter-spacing: 1px; }
+  .logo span { color: var(--muted); }
+  nav { display: flex; gap: 4px; }
+  nav a {
+    font-size: 12px; font-family: 'JetBrains Mono', monospace;
+    color: var(--muted); text-decoration: none;
+    padding: 5px 12px; border-radius: 6px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--green); border-color: var(--border); background: var(--surface); }
+  nav a.active { color: var(--green); border-color: var(--green); background: var(--green-glow); }
+
+  /* HERO */
+  .hero {
+    padding: 5rem 2rem 3rem;
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+  }
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--green);
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { font-style: normal; color: var(--green); }
+  .hero p { color: var(--muted); font-size: 15px; line-height: 1.8; }
+  .dna-grid {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+    opacity: 0.6;
+  }
+  .dna-cell {
+    aspect-ratio: 1; border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    animation: pulse-cell 3s ease-in-out infinite;
+  }
+  .dna-cell.lit { background: var(--green-glow); border-color: var(--green); color: var(--green); }
+  @keyframes pulse-cell { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* LABS NAV PILLS */
+  .labs-nav {
+    max-width: 1100px; margin: 0 auto 3rem;
+    padding: 0 2rem;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .lab-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .lab-pill:hover { border-color: var(--green); color: var(--green); }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem 5rem; }
+
+  /* LAB SECTION */
+  .lab-section {
+    margin-bottom: 5rem;
+    scroll-margin-top: 80px;
+  }
+  .lab-header {
+    display: flex; align-items: baseline; gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .lab-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--green);
+    background: var(--green-glow);
+    border: 1px solid var(--green);
+    padding: 3px 10px; border-radius: 4px;
+    letter-spacing: 1px;
+  }
+  .lab-section h2 {
+    font-size: 1.6rem; font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .lab-desc {
+    color: var(--muted); font-size: 14px;
+    margin-bottom: 1.5rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--border);
+  }
+
+  /* CODE BLOCK */
+  .code-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .code-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .code-bar .fname {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--muted);
+  }
+  .code-bar .fname span { color: var(--accent); }
+  .copy-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    background: none; border: 1px solid var(--border);
+    padding: 4px 12px; border-radius: 5px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .copy-btn:hover { color: var(--green); border-color: var(--green); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); background: var(--green-glow); }
+  pre {
+    padding: 1.5rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    tab-size: 4;
+  }
+
+  /* SYNTAX COLORS */
+  .kw  { color: #c792ea; }
+  .fn  { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cmt { color: #546e7a; font-style: italic; }
+  .cls { color: #ffcb6b; }
+  .op  { color: var(--green); }
+  .var { color: #eeffff; }
+
+  /* SIMULATOR */
+  .sim-panel {
+    margin-top: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .sim-header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sim-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--green);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .sim-body { padding: 1.2rem 1.5rem; }
+
+  /* Controls */
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-group label { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100px; height: 4px;
+    background: var(--border); border-radius: 2px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    background: var(--green); border-radius: 50%; cursor: pointer;
+  }
+  .val-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--green);
+    background: var(--green-glow);
+    border: 1px solid var(--green);
+    padding: 2px 8px; border-radius: 4px;
+    min-width: 32px; text-align: center;
+  }
+  .run-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 7px 20px;
+    background: var(--green);
+    color: var(--bg);
+    border: none; border-radius: 6px;
+    cursor: pointer; font-weight: 700;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .run-btn:hover { background: #33ee88; transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+
+  /* Visualization areas */
+  .viz { margin-top: 1rem; }
+  .pop-row {
+    display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .ind-box {
+    display: flex; align-items: center; gap: 0;
+    border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+  }
+  .gene {
+    width: 24px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    background: var(--code-bg);
+    border-right: 1px solid var(--border);
+    transition: background 0.3s, color 0.3s;
+  }
+  .gene:last-child { border-right: none; }
+  .gene.hi { background: var(--green-glow); color: var(--green); }
+  .gene.mut { background: rgba(255,82,82,0.15); color: var(--red); }
+  .gene.cross { background: rgba(0,207,255,0.12); color: var(--accent); }
+
+  .fitness-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .fitness-bar {
+    height: 8px; border-radius: 4px;
+    background: var(--green);
+    transition: width 0.5s ease;
+  }
+  .fitness-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--green); min-width: 36px; }
+
+  .label-sm { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+
+  .selected-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--green-glow);
+    border: 1px solid var(--green);
+    color: var(--green);
+  }
+  .rejected-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(255,82,82,0.08);
+    border: 1px solid var(--red);
+    color: var(--red);
+  }
+
+  .output-log {
+    margin-top: 1rem;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+    line-height: 1.9;
+  }
+  .log-line { display: block; }
+  .log-green { color: var(--green); }
+  .log-cyan { color: var(--accent); }
+  .log-warn { color: var(--warn); }
+  .log-muted { color: var(--muted); }
+
+  /* Canvas chart */
+  canvas { display: block; width: 100%; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--border); }
+
+  /* Pie roulette */
+  svg.roulette { display: block; margin: 0 auto; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+  }
+  footer span { color: var(--green); }
+
+  @media (max-width: 700px) {
+    .hero { grid-template-columns: 1fr; }
+    .dna-grid { display: none; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">AG<span>::</span>labs<span>.py</span></div>
+  <nav>
+    <a href="#lab1" class="active">Lab 1</a>
+    <a href="#lab2">Lab 2</a>
+    <a href="#lab3">Lab 3</a>
+    <a href="#lab4">Lab 4</a>
+    <a href="#lab5">Lab 5</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="hero-tag">// Inteligencia Artificial II</div>
+    <h1>Algoritmos<br><em>Genéticos</em><br>Laboratorios</h1>
+    <p>5 laboratorios prácticos con código Python funcional y simulaciones interactivas. Implementa selección, crossover, mutación y el algoritmo completo.</p>
+  </div>
+  <div class="dna-grid" id="dnaGrid"></div>
+</section>
+
+<div class="labs-nav">
+  <a href="#lab1" class="lab-pill">Lab 1 · Selección Ruleta</a>
+  <a href="#lab2" class="lab-pill">Lab 2 · Selección Torneo</a>
+  <a href="#lab3" class="lab-pill">Lab 3 · Crossover</a>
+  <a href="#lab4" class="lab-pill">Lab 4 · Mutación</a>
+  <a href="#lab5" class="lab-pill">Lab 5 · AG Completo</a>
+</div>
+
+<div class="container">
+
+  <!-- ═══════════════════════════════════════════════════════════ LAB 1 -->
+  <section class="lab-section" id="lab1">
+    <div class="lab-header">
+      <span class="lab-num">LAB 01</span>
+      <h2>Selección por Ruleta</h2>
+    </div>
+    <p class="lab-desc">Implementa selección probabilística donde la probabilidad de cada individuo es proporcional a su fitness. Individuos con mayor fitness tienen mayor probabilidad de ser seleccionados.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <span class="fname"><span>seleccion_ruleta</span>.py</span>
+        <button class="copy-btn" onclick="copyCode('code1', this)">[ copiar ]</button>
+      </div>
+      <pre id="code1"><span class="cmt"># ═══════════════════════════════════════════════════════════════
+# LAB 1 · Selección por Ruleta (Roulette Wheel Selection)
+# Materia: Inteligencia Artificial II
+# ═══════════════════════════════════════════════════════════════</span>
+
+<span class="kw">import</span> <span class="var">random</span>
+<span class="kw">import</span> <span class="var">matplotlib.pyplot</span> <span class="kw">as</span> <span class="var">plt</span>
+
+<span class="cmt"># ─── Representación de la población ─────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">crear_poblacion</span>(<span class="var">n_individuos</span>, <span class="var">longitud_cromosoma</span>):
+    <span class="str">"""Genera una población inicial aleatoria de individuos binarios."""</span>
+    <span class="kw">return</span> [
+        [<span class="fn">random.randint</span>(<span class="num">0</span>, <span class="num">1</span>) <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">longitud_cromosoma</span>)]
+        <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n_individuos</span>)
+    ]
+
+<span class="cmt"># ─── Función de fitness ──────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">fitness</span>(<span class="var">individuo</span>):
+    <span class="str">"""Fitness = número de 1s en el cromosoma (maximizar unos)."""</span>
+    <span class="kw">return</span> <span class="fn">sum</span>(<span class="var">individuo</span>)
+
+<span class="cmt"># ─── Selección por Ruleta ────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">seleccion_ruleta</span>(<span class="var">poblacion</span>):
+    <span class="str">"""
+    Selecciona UN individuo usando el método de la ruleta.
+    P(i) = fitness(i) / suma_total_fitness
+    """</span>
+    <span class="var">fitness_vals</span> = [<span class="fn">fitness</span>(<span class="var">ind</span>) <span class="kw">for</span> <span class="var">ind</span> <span class="kw">in</span> <span class="var">poblacion</span>]
+    <span class="var">total</span>        = <span class="fn">sum</span>(<span class="var">fitness_vals</span>)
+
+    <span class="kw">if</span> <span class="var">total</span> <span class="op">==</span> <span class="num">0</span>:                       <span class="cmt"># evitar división por cero</span>
+        <span class="kw">return</span> <span class="fn">random.choice</span>(<span class="var">poblacion</span>)
+
+    <span class="var">pick</span>     = <span class="fn">random.uniform</span>(<span class="num">0</span>, <span class="var">total</span>)  <span class="cmt"># número aleatorio en [0, total]</span>
+    <span class="var">acumulado</span> = <span class="num">0</span>
+
+    <span class="kw">for</span> <span class="var">ind</span>, <span class="var">f</span> <span class="kw">in</span> <span class="fn">zip</span>(<span class="var">poblacion</span>, <span class="var">fitness_vals</span>):
+        <span class="var">acumulado</span> <span class="op">+=</span> <span class="var">f</span>
+        <span class="kw">if</span> <span class="var">acumulado</span> <span class="op">>=</span> <span class="var">pick</span>:
+            <span class="kw">return</span> <span class="var">ind</span>
+
+    <span class="kw">return</span> <span class="var">poblacion</span>[<span class="op">-</span><span class="num">1</span>]               <span class="cmt"># fallback por precisión flotante</span>
+
+<span class="cmt"># ─── Visualizar la ruleta ────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">graficar_ruleta</span>(<span class="var">poblacion</span>):
+    <span class="var">fitness_vals</span> = [<span class="fn">fitness</span>(<span class="var">ind</span>) <span class="kw">for</span> <span class="var">ind</span> <span class="kw">in</span> <span class="var">poblacion</span>]
+    <span class="var">total</span>        = <span class="fn">sum</span>(<span class="var">fitness_vals</span>)
+    <span class="var">probs</span>        = [<span class="var">f</span> <span class="op">/</span> <span class="var">total</span> <span class="kw">for</span> <span class="var">f</span> <span class="kw">in</span> <span class="var">fitness_vals</span>]
+    <span class="var">labels</span>       = [<span class="fn">f</span><span class="str">"Ind {i+1}\n({p:.1%})"</span> <span class="kw">for</span> <span class="var">i</span>, <span class="var">p</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">probs</span>)]
+
+    <span class="var">fig</span>, <span class="var">axes</span> = <span class="var">plt</span>.<span class="fn">subplots</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="var">figsize</span>=(<span class="num">12</span>, <span class="num">5</span>))
+
+    <span class="cmt"># Gráfico de pastel (ruleta)</span>
+    <span class="var">axes</span>[<span class="num">0</span>].<span class="fn">pie</span>(<span class="var">probs</span>, <span class="var">labels</span>=<span class="var">labels</span>, <span class="var">autopct</span>=<span class="str">''</span>, <span class="var">startangle</span>=<span class="num">90</span>)
+    <span class="var">axes</span>[<span class="num">0</span>].<span class="fn">set_title</span>(<span class="str">"Ruleta de Selección (% = probabilidad)"</span>)
+
+    <span class="cmt"># Gráfico de barras (fitness)</span>
+    <span class="var">x</span>    = <span class="fn">range</span>(<span class="fn">len</span>(<span class="var">poblacion</span>))
+    <span class="var">bars</span> = <span class="var">axes</span>[<span class="num">1</span>].<span class="fn">bar</span>(<span class="var">x</span>, <span class="var">fitness_vals</span>, <span class="var">color</span>=<span class="str">'#00e676'</span>, <span class="var">edgecolor</span>=<span class="str">'white'</span>)
+    <span class="var">axes</span>[<span class="num">1</span>].<span class="fn">set_title</span>(<span class="str">"Fitness por Individuo"</span>)
+    <span class="var">axes</span>[<span class="num">1</span>].<span class="fn">set_xlabel</span>(<span class="str">"Individuo"</span>)
+    <span class="var">axes</span>[<span class="num">1</span>].<span class="fn">set_ylabel</span>(<span class="str">"Fitness"</span>)
+    <span class="var">axes</span>[<span class="num">1</span>].<span class="fn">set_xticks</span>(<span class="fn">list</span>(<span class="var">x</span>))
+    <span class="var">axes</span>[<span class="num">1</span>].<span class="fn">set_xticklabels</span>([<span class="fn">f</span><span class="str">"Ind {i+1}"</span> <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="var">x</span>])
+    <span class="kw">for</span> <span class="var">bar</span>, <span class="var">val</span> <span class="kw">in</span> <span class="fn">zip</span>(<span class="var">bars</span>, <span class="var">fitness_vals</span>):
+        <span class="var">axes</span>[<span class="num">1</span>].<span class="fn">text</span>(<span class="var">bar</span>.<span class="fn">get_x</span>() <span class="op">+</span> <span class="var">bar</span>.<span class="fn">get_width</span>()<span class="op">/</span><span class="num">2</span>, <span class="var">val</span> <span class="op">+</span> <span class="num">0.1</span>, <span class="fn">str</span>(<span class="var">val</span>), <span class="var">ha</span>=<span class="str">'center'</span>)
+
+    <span class="var">plt</span>.<span class="fn">tight_layout</span>()
+    <span class="var">plt</span>.<span class="fn">show</span>()
+
+<span class="cmt"># ─── Demostración ────────────────────────────────────────────────</span>
+<span class="kw">if</span> <span class="var">__name__</span> <span class="op">==</span> <span class="str">"__main__"</span>:
+    <span class="fn">random.seed</span>(<span class="num">42</span>)
+
+    <span class="var">N_IND</span>  = <span class="num">6</span>
+    <span class="var">N_GENE</span> = <span class="num">8</span>
+    <span class="var">pop</span>    = <span class="fn">crear_poblacion</span>(<span class="var">N_IND</span>, <span class="var">N_GENE</span>)
+
+    <span class="fn">print</span>(<span class="str">"Población inicial:"</span>)
+    <span class="kw">for</span> <span class="var">i</span>, <span class="var">ind</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">pop</span>):
+        <span class="fn">print</span>(<span class="fn">f</span><span class="str">"  Ind {i+1}: {ind}  → fitness={fitness(ind)}"</span>)
+
+    <span class="fn">print</span>(<span class="str">"\nSelección 5 individuos por ruleta:"</span>)
+    <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):
+        <span class="var">sel</span> = <span class="fn">seleccion_ruleta</span>(<span class="var">pop</span>)
+        <span class="fn">print</span>(<span class="fn">f</span><span class="str">"  Seleccionado: {sel}  fitness={fitness(sel)}"</span>)
+
+    <span class="fn">graficar_ruleta</span>(<span class="var">pop</span>)</pre>
+    </div>
+
+    <div class="sim-panel">
+      <div class="sim-header">
+        <div class="sim-title"><div class="dot"></div>Simulador Interactivo — Ruleta</div>
+      </div>
+      <div class="sim-body">
+        <div class="controls">
+          <div class="ctrl-group">
+            <label>Individuos:</label>
+            <input type="range" min="3" max="8" value="5" id="r1-n" oninput="document.getElementById('r1-nv').textContent=this.value">
+            <span class="val-badge" id="r1-nv">5</span>
+          </div>
+          <div class="ctrl-group">
+            <label>Genes:</label>
+            <input type="range" min="4" max="10" value="6" id="r1-g" oninput="document.getElementById('r1-gv').textContent=this.value">
+            <span class="val-badge" id="r1-gv">6</span>
+          </div>
+          <button class="run-btn" onclick="runRuleta()">▶ Ejecutar</button>
+        </div>
+        <div class="viz" id="viz-ruleta"></div>
+        <div class="output-log" id="log-ruleta"><span class="log-muted">// Presiona Ejecutar para ver la simulación...</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ LAB 2 -->
+  <section class="lab-section" id="lab2">
+    <div class="lab-header">
+      <span class="lab-num">LAB 02</span>
+      <h2>Selección por Torneo</h2>
+    </div>
+    <p class="lab-desc">Selecciona k individuos al azar y el de mayor fitness gana el torneo. Permite controlar la presión selectiva mediante el tamaño del torneo k. Compara resultados con la ruleta.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <span class="fname"><span>seleccion_torneo</span>.py</span>
+        <button class="copy-btn" onclick="copyCode('code2', this)">[ copiar ]</button>
+      </div>
+      <pre id="code2"><span class="cmt"># ═══════════════════════════════════════════════════════════════
+# LAB 2 · Selección por Torneo
+# ═══════════════════════════════════════════════════════════════</span>
+
+<span class="kw">import</span> <span class="var">random</span>
+<span class="kw">import</span> <span class="var">matplotlib.pyplot</span> <span class="kw">as</span> <span class="var">plt</span>
+
+<span class="kw">def</span> <span class="fn">crear_poblacion</span>(<span class="var">n</span>, <span class="var">genes</span>):
+    <span class="kw">return</span> [[<span class="fn">random.randint</span>(<span class="num">0</span>, <span class="num">1</span>) <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">genes</span>)] <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n</span>)]
+
+<span class="kw">def</span> <span class="fn">fitness</span>(<span class="var">ind</span>):
+    <span class="kw">return</span> <span class="fn">sum</span>(<span class="var">ind</span>)
+
+<span class="cmt"># ─── Selección por Torneo ────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">seleccion_torneo</span>(<span class="var">poblacion</span>, <span class="var">k</span>=<span class="num">3</span>):
+    <span class="str">"""
+    Selecciona k individuos al azar y retorna el de mayor fitness.
+    k más grande  → mayor presión selectiva (siempre gana el mejor)
+    k = 2         → torneo binario (balance exploración/explotación)
+    """</span>
+    <span class="var">contendientes</span> = <span class="fn">random.sample</span>(<span class="var">poblacion</span>, <span class="fn">min</span>(<span class="var">k</span>, <span class="fn">len</span>(<span class="var">poblacion</span>)))
+    <span class="kw">return</span> <span class="fn">max</span>(<span class="var">contendientes</span>, <span class="var">key</span>=<span class="var">fitness</span>)
+
+<span class="cmt"># ─── Ruleta para comparar ────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">seleccion_ruleta</span>(<span class="var">poblacion</span>):
+    <span class="var">fits</span>  = [<span class="fn">fitness</span>(<span class="var">i</span>) <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="var">poblacion</span>]
+    <span class="var">total</span> = <span class="fn">sum</span>(<span class="var">fits</span>) <span class="kw">or</span> <span class="num">1</span>
+    <span class="var">pick</span>  = <span class="fn">random.uniform</span>(<span class="num">0</span>, <span class="var">total</span>)
+    <span class="var">acc</span>   = <span class="num">0</span>
+    <span class="kw">for</span> <span class="var">ind</span>, <span class="var">f</span> <span class="kw">in</span> <span class="fn">zip</span>(<span class="var">poblacion</span>, <span class="var">fits</span>):
+        <span class="var">acc</span> <span class="op">+=</span> <span class="var">f</span>
+        <span class="kw">if</span> <span class="var">acc</span> <span class="op">>=</span> <span class="var">pick</span>: <span class="kw">return</span> <span class="var">ind</span>
+    <span class="kw">return</span> <span class="var">poblacion</span>[<span class="op">-</span><span class="num">1</span>]
+
+<span class="cmt"># ─── Comparativa: fitness promedio seleccionado ──────────────────</span>
+<span class="kw">def</span> <span class="fn">comparar_metodos</span>(<span class="var">poblacion</span>, <span class="var">n_selecciones</span>=<span class="num">200</span>, <span class="var">k</span>=<span class="num">3</span>):
+    <span class="var">resultados</span> = {<span class="str">"Torneo"</span>: [], <span class="str">"Ruleta"</span>: []}
+
+    <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n_selecciones</span>):
+        <span class="var">resultados</span>[<span class="str">"Torneo"</span>].<span class="fn">append</span>(<span class="fn">fitness</span>(<span class="fn">seleccion_torneo</span>(<span class="var">poblacion</span>, <span class="var">k</span>)))
+        <span class="var">resultados</span>[<span class="str">"Ruleta"</span>].<span class="fn">append</span>(<span class="fn">fitness</span>(<span class="fn">seleccion_ruleta</span>(<span class="var">poblacion</span>)))
+
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"\nPromedio fitness seleccionado ({n_selecciones} selecciones):"</span>)
+    <span class="kw">for</span> <span class="var">metodo</span>, <span class="var">vals</span> <span class="kw">in</span> <span class="var">resultados</span>.<span class="fn">items</span>():
+        <span class="fn">print</span>(<span class="fn">f</span><span class="str">"  {metodo:8}: avg={sum(vals)/len(vals):.2f}  max={max(vals)}"</span>)
+
+    <span class="cmt"># Histograma comparativo</span>
+    <span class="var">fig</span>, <span class="var">ax</span> = <span class="var">plt</span>.<span class="fn">subplots</span>(<span class="var">figsize</span>=(<span class="num">10</span>, <span class="num">4</span>))
+    <span class="var">bins</span>   = <span class="fn">range</span>(<span class="fn">min</span>(<span class="fn">min</span>(<span class="var">resultados</span>[<span class="str">"Torneo"</span>]), <span class="fn">min</span>(<span class="var">resultados</span>[<span class="str">"Ruleta"</span>])),
+                   <span class="fn">max</span>(<span class="fn">max</span>(<span class="var">resultados</span>[<span class="str">"Torneo"</span>]), <span class="fn">max</span>(<span class="var">resultados</span>[<span class="str">"Ruleta"</span>])) <span class="op">+</span> <span class="num">2</span>)
+    <span class="var">ax</span>.<span class="fn">hist</span>(<span class="var">resultados</span>[<span class="str">"Torneo"</span>], <span class="var">bins</span>=<span class="var">bins</span>, <span class="var">alpha</span>=<span class="num">0.7</span>, <span class="var">label</span>=<span class="fn">f</span><span class="str">"Torneo (k={k})"</span>, <span class="var">color</span>=<span class="str">'#00e676'</span>)
+    <span class="var">ax</span>.<span class="fn">hist</span>(<span class="var">resultados</span>[<span class="str">"Ruleta"</span>], <span class="var">bins</span>=<span class="var">bins</span>, <span class="var">alpha</span>=<span class="num">0.7</span>, <span class="var">label</span>=<span class="str">"Ruleta"</span>, <span class="var">color</span>=<span class="str">'#00cfff'</span>)
+    <span class="var">ax</span>.<span class="fn">set_title</span>(<span class="str">"Distribución de Fitness Seleccionado: Torneo vs Ruleta"</span>)
+    <span class="var">ax</span>.<span class="fn">set_xlabel</span>(<span class="str">"Fitness"</span>); <span class="var">ax</span>.<span class="fn">set_ylabel</span>(<span class="str">"Frecuencia"</span>); <span class="var">ax</span>.<span class="fn">legend</span>()
+    <span class="var">plt</span>.<span class="fn">tight_layout</span>(); <span class="var">plt</span>.<span class="fn">show</span>()
+
+<span class="kw">if</span> <span class="var">__name__</span> <span class="op">==</span> <span class="str">"__main__"</span>:
+    <span class="fn">random.seed</span>(<span class="num">7</span>)
+    <span class="var">pop</span> = <span class="fn">crear_poblacion</span>(<span class="num">8</span>, <span class="num">8</span>)
+
+    <span class="fn">print</span>(<span class="str">"Población:"</span>)
+    <span class="kw">for</span> <span class="var">i</span>, <span class="var">ind</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">pop</span>):
+        <span class="fn">print</span>(<span class="fn">f</span><span class="str">"  [{i}] {ind}  f={fitness(ind)}"</span>)
+
+    <span class="fn">print</span>(<span class="str">"\nTorneos k=3:"</span>)
+    <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):
+        <span class="var">w</span> = <span class="fn">seleccion_torneo</span>(<span class="var">pop</span>, <span class="var">k</span>=<span class="num">3</span>)
+        <span class="fn">print</span>(<span class="fn">f</span><span class="str">"  Ganador: {w}  f={fitness(w)}"</span>)
+
+    <span class="fn">comparar_metodos</span>(<span class="var">pop</span>, <span class="var">n_selecciones</span>=<span class="num">300</span>, <span class="var">k</span>=<span class="num">3</span>)</pre>
+    </div>
+
+    <div class="sim-panel">
+      <div class="sim-header">
+        <div class="sim-title"><div class="dot"></div>Simulador Interactivo — Torneo</div>
+      </div>
+      <div class="sim-body">
+        <div class="controls">
+          <div class="ctrl-group">
+            <label>Individuos:</label>
+            <input type="range" min="4" max="10" value="6" id="r2-n" oninput="document.getElementById('r2-nv').textContent=this.value">
+            <span class="val-badge" id="r2-nv">6</span>
+          </div>
+          <div class="ctrl-group">
+            <label>Tamaño torneo (k):</label>
+            <input type="range" min="2" max="5" value="3" id="r2-k" oninput="document.getElementById('r2-kv').textContent=this.value">
+            <span class="val-badge" id="r2-kv">3</span>
+          </div>
+          <button class="run-btn" onclick="runTorneo()">▶ Ejecutar</button>
+        </div>
+        <div class="viz" id="viz-torneo"></div>
+        <div class="output-log" id="log-torneo"><span class="log-muted">// Presiona Ejecutar para ver el torneo...</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ LAB 3 -->
+  <section class="lab-section" id="lab3">
+    <div class="lab-header">
+      <span class="lab-num">LAB 03</span>
+      <h2>Crossover Genético</h2>
+    </div>
+    <p class="lab-desc">Implementa crossover de un punto y dos puntos. El crossover combina el material genético de dos padres para generar dos hijos, explorando nuevas regiones del espacio de búsqueda.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <span class="fname"><span>crossover</span>.py</span>
+        <button class="copy-btn" onclick="copyCode('code3', this)">[ copiar ]</button>
+      </div>
+      <pre id="code3"><span class="cmt"># ═══════════════════════════════════════════════════════════════
+# LAB 3 · Crossover Genético (1 punto y 2 puntos)
+# ═══════════════════════════════════════════════════════════════</span>
+
+<span class="kw">import</span> <span class="var">random</span>
+<span class="kw">import</span> <span class="var">matplotlib.pyplot</span> <span class="kw">as</span> <span class="var">plt</span>
+<span class="kw">import</span> <span class="var">matplotlib.patches</span> <span class="kw">as</span> <span class="var">mpatches</span>
+
+<span class="cmt"># ─── Crossover de UN punto ───────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">crossover_1punto</span>(<span class="var">padre1</span>, <span class="var">padre2</span>):
+    <span class="str">"""
+    Elige un punto de corte aleatorio.
+    Hijo1 = padre1[:punto] + padre2[punto:]
+    Hijo2 = padre2[:punto] + padre1[punto:]
+    """</span>
+    <span class="kw">assert</span> <span class="fn">len</span>(<span class="var">padre1</span>) <span class="op">==</span> <span class="fn">len</span>(<span class="var">padre2</span>), <span class="str">"Los padres deben tener la misma longitud"</span>
+    <span class="var">punto</span> = <span class="fn">random.randint</span>(<span class="num">1</span>, <span class="fn">len</span>(<span class="var">padre1</span>) <span class="op">-</span> <span class="num">1</span>)
+    <span class="var">hijo1</span> = <span class="var">padre1</span>[:<span class="var">punto</span>] <span class="op">+</span> <span class="var">padre2</span>[<span class="var">punto</span>:]
+    <span class="var">hijo2</span> = <span class="var">padre2</span>[:<span class="var">punto</span>] <span class="op">+</span> <span class="var">padre1</span>[<span class="var">punto</span>:]
+    <span class="kw">return</span> <span class="var">hijo1</span>, <span class="var">hijo2</span>, <span class="var">punto</span>
+
+<span class="cmt"># ─── Crossover de DOS puntos ─────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">crossover_2puntos</span>(<span class="var">padre1</span>, <span class="var">padre2</span>):
+    <span class="str">"""
+    Elige dos puntos de corte p1 < p2.
+    Hijo1 = padre1[:p1] + padre2[p1:p2] + padre1[p2:]
+    Hijo2 = padre2[:p1] + padre1[p1:p2] + padre2[p2:]
+    """</span>
+    <span class="var">n</span>  = <span class="fn">len</span>(<span class="var">padre1</span>)
+    <span class="var">p1</span> = <span class="fn">random.randint</span>(<span class="num">1</span>, <span class="var">n</span> <span class="op">-</span> <span class="num">2</span>)
+    <span class="var">p2</span> = <span class="fn">random.randint</span>(<span class="var">p1</span> <span class="op">+</span> <span class="num">1</span>, <span class="var">n</span> <span class="op">-</span> <span class="num">1</span>)
+    <span class="var">hijo1</span> = <span class="var">padre1</span>[:<span class="var">p1</span>] <span class="op">+</span> <span class="var">padre2</span>[<span class="var">p1</span>:<span class="var">p2</span>] <span class="op">+</span> <span class="var">padre1</span>[<span class="var">p2</span>:]
+    <span class="var">hijo2</span> = <span class="var">padre2</span>[:<span class="var">p1</span>] <span class="op">+</span> <span class="var">padre1</span>[<span class="var">p1</span>:<span class="var">p2</span>] <span class="op">+</span> <span class="var">padre2</span>[<span class="var">p2</span>:]
+    <span class="kw">return</span> <span class="var">hijo1</span>, <span class="var">hijo2</span>, <span class="var">p1</span>, <span class="var">p2</span>
+
+<span class="cmt"># ─── Crossover uniforme ──────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">crossover_uniforme</span>(<span class="var">padre1</span>, <span class="var">padre2</span>, <span class="var">prob</span>=<span class="num">0.5</span>):
+    <span class="str">"""Cada gen se intercambia independientemente con probabilidad prob."""</span>
+    <span class="var">hijo1</span>, <span class="var">hijo2</span>, <span class="var">mascara</span> = [], [], []
+    <span class="kw">for</span> <span class="var">g1</span>, <span class="var">g2</span> <span class="kw">in</span> <span class="fn">zip</span>(<span class="var">padre1</span>, <span class="var">padre2</span>):
+        <span class="kw">if</span> <span class="fn">random.random</span>() <span class="op"><</span> <span class="var">prob</span>:
+            <span class="var">hijo1</span>.<span class="fn">append</span>(<span class="var">g2</span>); <span class="var">hijo2</span>.<span class="fn">append</span>(<span class="var">g1</span>); <span class="var">mascara</span>.<span class="fn">append</span>(<span class="num">1</span>)
+        <span class="kw">else</span>:
+            <span class="var">hijo1</span>.<span class="fn">append</span>(<span class="var">g1</span>); <span class="var">hijo2</span>.<span class="fn">append</span>(<span class="var">g2</span>); <span class="var">mascara</span>.<span class="fn">append</span>(<span class="num">0</span>)
+    <span class="kw">return</span> <span class="var">hijo1</span>, <span class="var">hijo2</span>, <span class="var">mascara</span>
+
+<span class="cmt"># ─── Visualización ───────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">visualizar_crossover</span>(<span class="var">p1</span>, <span class="var">p2</span>):
+    <span class="var">h1_1p</span>, <span class="var">h2_1p</span>, <span class="var">punto</span>   = <span class="fn">crossover_1punto</span>(<span class="var">p1</span>, <span class="var">p2</span>)
+    <span class="var">h1_2p</span>, <span class="var">h2_2p</span>, <span class="var">pt1</span>, <span class="var">pt2</span> = <span class="fn">crossover_2puntos</span>(<span class="var">p1</span>, <span class="var">p2</span>)
+    <span class="var">h1_un</span>, <span class="var">h2_un</span>, <span class="var">mask</span>    = <span class="fn">crossover_uniforme</span>(<span class="var">p1</span>, <span class="var">p2</span>)
+
+    <span class="var">datos</span> = [
+        (<span class="str">"1 Punto"</span>, <span class="var">p1</span>, <span class="var">p2</span>, <span class="var">h1_1p</span>, <span class="var">h2_1p</span>, [<span class="num">1</span> <span class="kw">if</span> <span class="var">i</span> <span class="op">>=</span> <span class="var">punto</span> <span class="kw">else</span> <span class="num">0</span> <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(<span class="var">p1</span>))]),
+        (<span class="str">"2 Puntos"</span>, <span class="var">p1</span>, <span class="var">p2</span>, <span class="var">h1_2p</span>, <span class="var">h2_2p</span>, [<span class="num">1</span> <span class="kw">if</span> <span class="var">pt1</span> <span class="op"><=</span> <span class="var">i</span> <span class="op"><</span> <span class="var">pt2</span> <span class="kw">else</span> <span class="num">0</span> <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(<span class="var">p1</span>))]),
+        (<span class="str">"Uniforme"</span>, <span class="var">p1</span>, <span class="var">p2</span>, <span class="var">h1_un</span>, <span class="var">h2_un</span>, <span class="var">mask</span>),
+    ]
+
+    <span class="var">fig</span>, <span class="var">axes</span> = <span class="var">plt</span>.<span class="fn">subplots</span>(<span class="num">3</span>, <span class="num">1</span>, <span class="var">figsize</span>=(<span class="num">12</span>, <span class="num">7</span>))
+    <span class="var">colores</span>   = [<span class="str">'#1B2D4F'</span>, <span class="str">'#00873E'</span>]
+
+    <span class="kw">for</span> <span class="var">ax</span>, (<span class="var">titulo</span>, <span class="var">pa1</span>, <span class="var">pa2</span>, <span class="var">hi1</span>, <span class="var">hi2</span>, <span class="var">m</span>) <span class="kw">in</span> <span class="fn">zip</span>(<span class="var">axes</span>, <span class="var">datos</span>):
+        <span class="var">n</span>   = <span class="fn">len</span>(<span class="var">pa1</span>)
+        <span class="var">rows</span> = [<span class="var">pa1</span>, <span class="var">pa2</span>, <span class="var">hi1</span>, <span class="var">hi2</span>]
+        <span class="var">names</span> = [<span class="str">"Padre 1"</span>, <span class="str">"Padre 2"</span>, <span class="str">"Hijo 1"</span>, <span class="str">"Hijo 2"</span>]
+
+        <span class="kw">for</span> <span class="var">row_i</span>, (<span class="var">row</span>, <span class="var">name</span>) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="fn">zip</span>(<span class="var">rows</span>, <span class="var">names</span>)):
+            <span class="kw">for</span> <span class="var">j</span>, <span class="var">gene</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">row</span>):
+                <span class="var">color</span> = <span class="var">colores</span>[<span class="var">m</span>[<span class="var">j</span>]] <span class="kw">if</span> <span class="var">row_i</span> <span class="op">>=</span> <span class="num">2</span> <span class="kw">else</span> (<span class="str">'#0A1628'</span> <span class="kw">if</span> <span class="var">row_i</span> <span class="op">==</span> <span class="num">0</span> <span class="kw">else</span> <span class="str">'#2a2a4a'</span>)
+                <span class="var">ax</span>.<span class="fn">add_patch</span>(<span class="var">mpatches</span>.<span class="fn">FancyBboxPatch</span>(
+                    (<span class="var">j</span> <span class="op">*</span> <span class="num">1.1</span>, <span class="op">-</span><span class="var">row_i</span> <span class="op">*</span> <span class="num">1.5</span>), <span class="num">0.9</span>, <span class="num">0.9</span>,
+                    <span class="var">boxstyle</span>=<span class="str">"round,pad=0.05"</span>, <span class="var">fc</span>=<span class="var">color</span>, <span class="var">ec</span>=<span class="str">'#00e676'</span>, <span class="var">lw</span>=<span class="num">0.8</span>))
+                <span class="var">ax</span>.<span class="fn">text</span>(<span class="var">j</span> <span class="op">*</span> <span class="num">1.1</span> <span class="op">+</span> <span class="num">0.45</span>, <span class="op">-</span><span class="var">row_i</span> <span class="op">*</span> <span class="num">1.5</span> <span class="op">+</span> <span class="num">0.45</span>, <span class="fn">str</span>(<span class="var">gene</span>),
+                        <span class="var">ha</span>=<span class="str">'center'</span>, <span class="var">va</span>=<span class="str">'center'</span>, <span class="var">fontsize</span>=<span class="num">10</span>, <span class="var">color</span>=<span class="str">'white'</span>, <span class="var">fontweight</span>=<span class="str">'bold'</span>)
+            <span class="var">ax</span>.<span class="fn">text</span>(<span class="op">-</span><span class="num">1.2</span>, <span class="op">-</span><span class="var">row_i</span> <span class="op">*</span> <span class="num">1.5</span> <span class="op">+</span> <span class="num">0.45</span>, <span class="var">name</span>, <span class="var">ha</span>=<span class="str">'right'</span>, <span class="var">va</span>=<span class="str">'center'</span>, <span class="var">fontsize</span>=<span class="num">9</span>)
+
+        <span class="var">ax</span>.<span class="fn">set_xlim</span>(<span class="op">-</span><span class="num">1.5</span>, <span class="var">n</span> <span class="op">*</span> <span class="num">1.1</span>)
+        <span class="var">ax</span>.<span class="fn">set_ylim</span>(<span class="op">-</span><span class="num">5.5</span>, <span class="num">1.2</span>)
+        <span class="var">ax</span>.<span class="fn">axis</span>(<span class="str">'off'</span>)
+        <span class="var">ax</span>.<span class="fn">set_title</span>(<span class="fn">f</span><span class="str">"Crossover de {titulo}"</span>, <span class="var">pad</span>=<span class="num">5</span>, <span class="var">fontsize</span>=<span class="num">11</span>)
+
+    <span class="var">plt</span>.<span class="fn">tight_layout</span>(); <span class="var">plt</span>.<span class="fn">show</span>()
+
+<span class="kw">if</span> <span class="var">__name__</span> <span class="op">==</span> <span class="str">"__main__"</span>:
+    <span class="fn">random.seed</span>(<span class="num">3</span>)
+    <span class="var">p1</span> = [<span class="num">1</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>]
+    <span class="var">p2</span> = [<span class="num">0</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>]
+
+    <span class="var">h1</span>, <span class="var">h2</span>, <span class="var">pt</span> = <span class="fn">crossover_1punto</span>(<span class="var">p1</span>, <span class="var">p2</span>)
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"1 punto  (corte en {pt}): {h1} | {h2}"</span>)
+
+    <span class="var">h1</span>, <span class="var">h2</span>, <span class="var">pt1</span>, <span class="var">pt2</span> = <span class="fn">crossover_2puntos</span>(<span class="var">p1</span>, <span class="var">p2</span>)
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"2 puntos ({pt1},{pt2}):    {h1} | {h2}"</span>)
+
+    <span class="var">h1</span>, <span class="var">h2</span>, <span class="var">mask</span> = <span class="fn">crossover_uniforme</span>(<span class="var">p1</span>, <span class="var">p2</span>)
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"Uniforme (mask {mask}): {h1} | {h2}"</span>)
+
+    <span class="fn">visualizar_crossover</span>(<span class="var">p1</span>, <span class="var">p2</span>)</pre>
+    </div>
+
+    <div class="sim-panel">
+      <div class="sim-header">
+        <div class="sim-title"><div class="dot"></div>Simulador Interactivo — Crossover</div>
+      </div>
+      <div class="sim-body">
+        <div class="controls">
+          <div class="ctrl-group">
+            <label>Genes:</label>
+            <input type="range" min="4" max="12" value="8" id="r3-g" oninput="document.getElementById('r3-gv').textContent=this.value">
+            <span class="val-badge" id="r3-gv">8</span>
+          </div>
+          <button class="run-btn" onclick="runCrossover()">▶ Ejecutar</button>
+        </div>
+        <div class="viz" id="viz-crossover"></div>
+        <div class="output-log" id="log-crossover"><span class="log-muted">// Presiona Ejecutar...</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ LAB 4 -->
+  <section class="lab-section" id="lab4">
+    <div class="lab-header">
+      <span class="lab-num">LAB 04</span>
+      <h2>Mutación Binaria</h2>
+    </div>
+    <p class="lab-desc">Aplica mutación con una probabilidad por gen. Analiza cómo distintas tasas de mutación afectan la diversidad de la población y la convergencia del algoritmo.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <span class="fname"><span>mutacion</span>.py</span>
+        <button class="copy-btn" onclick="copyCode('code4', this)">[ copiar ]</button>
+      </div>
+      <pre id="code4"><span class="cmt"># ═══════════════════════════════════════════════════════════════
+# LAB 4 · Mutación Binaria (y análisis de impacto)
+# ═══════════════════════════════════════════════════════════════</span>
+
+<span class="kw">import</span> <span class="var">random</span>
+<span class="kw">import</span> <span class="var">matplotlib.pyplot</span> <span class="kw">as</span> <span class="var">plt</span>
+
+<span class="kw">def</span> <span class="fn">fitness</span>(<span class="var">ind</span>): <span class="kw">return</span> <span class="fn">sum</span>(<span class="var">ind</span>)
+
+<span class="cmt"># ─── Mutación Binaria ────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">mutacion_binaria</span>(<span class="var">individuo</span>, <span class="var">prob_mut</span>=<span class="num">0.05</span>):
+    <span class="str">"""
+    Por cada gen, con probabilidad prob_mut invierte su valor (0→1 ó 1→0).
+    Retorna el individuo mutado y la lista de genes que cambiaron.
+    """</span>
+    <span class="var">mutado</span>     = <span class="var">individuo</span>[:]
+    <span class="var">posiciones</span> = []
+    <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(<span class="var">mutado</span>)):
+        <span class="kw">if</span> <span class="fn">random.random</span>() <span class="op"><</span> <span class="var">prob_mut</span>:
+            <span class="var">mutado</span>[<span class="var">i</span>] <span class="op">=</span> <span class="num">1</span> <span class="op">-</span> <span class="var">mutado</span>[<span class="var">i</span>]  <span class="cmt"># flip bit</span>
+            <span class="var">posiciones</span>.<span class="fn">append</span>(<span class="var">i</span>)
+    <span class="kw">return</span> <span class="var">mutado</span>, <span class="var">posiciones</span>
+
+<span class="cmt"># ─── Mutación por Intercambio ────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">mutacion_intercambio</span>(<span class="var">individuo</span>):
+    <span class="str">"""Intercambia dos posiciones aleatorias del cromosoma."""</span>
+    <span class="var">mutado</span> = <span class="var">individuo</span>[:]
+    <span class="var">i</span>, <span class="var">j</span>   = <span class="fn">random.sample</span>(<span class="fn">range</span>(<span class="fn">len</span>(<span class="var">mutado</span>)), <span class="num">2</span>)
+    <span class="var">mutado</span>[<span class="var">i</span>], <span class="var">mutado</span>[<span class="var">j</span>] = <span class="var">mutado</span>[<span class="var">j</span>], <span class="var">mutado</span>[<span class="var">i</span>]
+    <span class="kw">return</span> <span class="var">mutado</span>, [<span class="var">i</span>, <span class="var">j</span>]
+
+<span class="cmt"># ─── Aplicar mutación a toda la población ───────────────────────</span>
+<span class="kw">def</span> <span class="fn">mutar_poblacion</span>(<span class="var">poblacion</span>, <span class="var">prob_mut</span>=<span class="num">0.05</span>):
+    <span class="kw">return</span> [<span class="fn">mutacion_binaria</span>(<span class="var">ind</span>, <span class="var">prob_mut</span>)[<span class="num">0</span>] <span class="kw">for</span> <span class="var">ind</span> <span class="kw">in</span> <span class="var">poblacion</span>]
+
+<span class="cmt"># ─── Análisis: diversidad vs tasa de mutación ───────────────────</span>
+<span class="kw">def</span> <span class="fn">analizar_mutacion</span>(<span class="var">n_ind</span>=<span class="num">20</span>, <span class="var">n_genes</span>=<span class="num">10</span>):
+    <span class="str">"""Muestra cómo varía el fitness promedio según prob_mut."""</span>
+    <span class="var">tasas</span>       = [<span class="num">0.0</span>, <span class="num">0.01</span>, <span class="num">0.05</span>, <span class="num">0.1</span>, <span class="num">0.2</span>, <span class="num">0.3</span>, <span class="num">0.5</span>, <span class="num">1.0</span>]
+    <span class="var">fitness_avg</span> = []
+    <span class="var">fitness_std</span> = []
+
+    <span class="cmt"># Población inicial de solo 1s (fitness óptimo)</span>
+    <span class="var">pop_base</span> = [[<span class="num">1</span>] <span class="op">*</span> <span class="var">n_genes</span> <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n_ind</span>)]
+
+    <span class="kw">for</span> <span class="var">tasa</span> <span class="kw">in</span> <span class="var">tasas</span>:
+        <span class="var">fitnesses</span>  = [<span class="fn">fitness</span>(<span class="fn">mutacion_binaria</span>(<span class="var">ind</span>, <span class="var">tasa</span>)[<span class="num">0</span>]) <span class="kw">for</span> <span class="var">ind</span> <span class="kw">in</span> <span class="var">pop_base</span>]
+        <span class="var">avg</span>        = <span class="fn">sum</span>(<span class="var">fitnesses</span>) <span class="op">/</span> <span class="fn">len</span>(<span class="var">fitnesses</span>)
+        <span class="var">std</span>        = (<span class="fn">sum</span>((<span class="var">f</span> <span class="op">-</span> <span class="var">avg</span>)<span class="op">**</span><span class="num">2</span> <span class="kw">for</span> <span class="var">f</span> <span class="kw">in</span> <span class="var">fitnesses</span>) <span class="op">/</span> <span class="fn">len</span>(<span class="var">fitnesses</span>)) <span class="op">**</span> <span class="num">0.5</span>
+        <span class="var">fitness_avg</span>.<span class="fn">append</span>(<span class="var">avg</span>)
+        <span class="var">fitness_std</span>.<span class="fn">append</span>(<span class="var">std</span>)
+
+    <span class="var">fig</span>, <span class="var">ax</span> = <span class="var">plt</span>.<span class="fn">subplots</span>(<span class="var">figsize</span>=(<span class="num">10</span>, <span class="num">4</span>))
+    <span class="var">ax</span>.<span class="fn">errorbar</span>(<span class="var">tasas</span>, <span class="var">fitness_avg</span>, <span class="var">yerr</span>=<span class="var">fitness_std</span>,
+                <span class="var">marker</span>=<span class="str">'o'</span>, <span class="var">color</span>=<span class="str">'#00e676'</span>, <span class="var">ecolor</span>=<span class="str">'#00cfff'</span>, <span class="var">capsize</span>=<span class="num">5</span>, <span class="var">linewidth</span>=<span class="num">2</span>)
+    <span class="var">ax</span>.<span class="fn">axvline</span>(<span class="num">1</span><span class="op">/</span><span class="var">n_genes</span>, <span class="var">color</span>=<span class="str">'#ffaa00'</span>, <span class="var">linestyle</span>=<span class="str">'--'</span>, <span class="var">label</span>=<span class="fn">f</span><span class="str">"Óptimo ≈ 1/L = {1/n_genes:.2f}"</span>)
+    <span class="var">ax</span>.<span class="fn">set_title</span>(<span class="str">"Fitness promedio vs Tasa de Mutación"</span>)
+    <span class="var">ax</span>.<span class="fn">set_xlabel</span>(<span class="str">"Tasa de Mutación"</span>); <span class="var">ax</span>.<span class="fn">set_ylabel</span>(<span class="str">"Fitness Promedio"</span>)
+    <span class="var">ax</span>.<span class="fn">legend</span>(); <span class="var">plt</span>.<span class="fn">tight_layout</span>(); <span class="var">plt</span>.<span class="fn">show</span>()
+
+<span class="kw">if</span> <span class="var">__name__</span> <span class="op">==</span> <span class="str">"__main__"</span>:
+    <span class="fn">random.seed</span>(<span class="num">99</span>)
+    <span class="var">ind</span>       = [<span class="num">1</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>]
+    <span class="var">mutado</span>, <span class="var">pos</span> = <span class="fn">mutacion_binaria</span>(<span class="var">ind</span>, <span class="var">prob_mut</span>=<span class="num">0.2</span>)
+
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"Original : {ind}  f={fitness(ind)}"</span>)
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"Mutado   : {mutado}  f={fitness(mutado)}"</span>)
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"Posiciones mutadas: {pos}"</span>)
+
+    <span class="fn">analizar_mutacion</span>()</pre>
+    </div>
+
+    <div class="sim-panel">
+      <div class="sim-header">
+        <div class="sim-title"><div class="dot"></div>Simulador Interactivo — Mutación</div>
+      </div>
+      <div class="sim-body">
+        <div class="controls">
+          <div class="ctrl-group">
+            <label>Genes:</label>
+            <input type="range" min="6" max="16" value="10" id="r4-g" oninput="document.getElementById('r4-gv').textContent=this.value">
+            <span class="val-badge" id="r4-gv">10</span>
+          </div>
+          <div class="ctrl-group">
+            <label>Prob. mutación:</label>
+            <input type="range" min="1" max="50" value="15" id="r4-p" oninput="document.getElementById('r4-pv').textContent=this.value+'%'">
+            <span class="val-badge" id="r4-pv">15%</span>
+          </div>
+          <button class="run-btn" onclick="runMutacion()">▶ Ejecutar</button>
+        </div>
+        <div class="viz" id="viz-mutacion"></div>
+        <div class="output-log" id="log-mutacion"><span class="log-muted">// Presiona Ejecutar...</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════ LAB 5 -->
+  <section class="lab-section" id="lab5">
+    <div class="lab-header">
+      <span class="lab-num">LAB 05</span>
+      <h2>Algoritmo Genético Completo</h2>
+    </div>
+    <p class="lab-desc">Implementación completa del AG para maximizar la función f(x) = x² en el intervalo [0, 31]. Combina selección por torneo, crossover de 1 punto y mutación binaria durante múltiples generaciones.</p>
+
+    <div class="code-wrap">
+      <div class="code-bar">
+        <span class="fname"><span>algoritmo_genetico_completo</span>.py</span>
+        <button class="copy-btn" onclick="copyCode('code5', this)">[ copiar ]</button>
+      </div>
+      <pre id="code5"><span class="cmt"># ═══════════════════════════════════════════════════════════════
+# LAB 5 · Algoritmo Genético Completo
+# Problema: Maximizar f(x) = x² en el dominio [0, 31]
+# Codificación: binaria de 5 bits  (00000=0 … 11111=31)
+# ═══════════════════════════════════════════════════════════════</span>
+
+<span class="kw">import</span> <span class="var">random</span>
+<span class="kw">import</span> <span class="var">matplotlib.pyplot</span> <span class="kw">as</span> <span class="var">plt</span>
+
+<span class="cmt"># ─── Parámetros del AG ───────────────────────────────────────────</span>
+<span class="cls">PARAMS</span> = {
+    <span class="str">"N_INDIVIDUOS"</span>  : <span class="num">10</span>,
+    <span class="str">"N_GENES"</span>       : <span class="num">5</span>,    <span class="cmt"># 5 bits → valores 0..31</span>
+    <span class="str">"N_GENERACIONES"</span>: <span class="num">30</span>,
+    <span class="str">"PROB_CROSSOVER"</span>: <span class="num">0.8</span>,
+    <span class="str">"PROB_MUTACION"</span> : <span class="num">0.05</span>,
+    <span class="str">"K_TORNEO"</span>      : <span class="num">3</span>,
+}
+
+<span class="cmt"># ─── Codificación / Decodificación ──────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">bin_to_int</span>(<span class="var">cromosoma</span>):
+    <span class="str">"""Convierte lista binaria a entero: [1,1,0,1,0] → 26"""</span>
+    <span class="kw">return</span> <span class="fn">int</span>(<span class="str">""</span>.<span class="fn">join</span>(<span class="fn">map</span>(<span class="var">str</span>, <span class="var">cromosoma</span>)), <span class="num">2</span>)
+
+<span class="kw">def</span> <span class="fn">int_to_bin</span>(<span class="var">n</span>, <span class="var">bits</span>=<span class="num">5</span>):
+    <span class="str">"""Convierte entero a lista binaria de longitud bits"""</span>
+    <span class="kw">return</span> [<span class="fn">int</span>(<span class="var">b</span>) <span class="kw">for</span> <span class="var">b</span> <span class="kw">in</span> <span class="fn">format</span>(<span class="var">n</span>, <span class="fn">f</span><span class="str">'0{bits}b'</span>)]
+
+<span class="cmt"># ─── Función objetivo ────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">fitness</span>(<span class="var">cromosoma</span>):
+    <span class="var">x</span> = <span class="fn">bin_to_int</span>(<span class="var">cromosoma</span>)
+    <span class="kw">return</span> <span class="var">x</span> <span class="op">**</span> <span class="num">2</span>                <span class="cmt"># f(x) = x²</span>
+
+<span class="cmt"># ─── Población inicial ───────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">inicializar</span>(<span class="var">n</span>, <span class="var">genes</span>):
+    <span class="kw">return</span> [[<span class="fn">random.randint</span>(<span class="num">0</span>, <span class="num">1</span>) <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">genes</span>)] <span class="kw">for</span> <span class="var">_</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">n</span>)]
+
+<span class="cmt"># ─── Selección por torneo ────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">torneo</span>(<span class="var">pop</span>, <span class="var">k</span>):
+    <span class="kw">return</span> <span class="fn">max</span>(<span class="fn">random.sample</span>(<span class="var">pop</span>, <span class="fn">min</span>(<span class="var">k</span>, <span class="fn">len</span>(<span class="var">pop</span>))), <span class="var">key</span>=<span class="var">fitness</span>)
+
+<span class="cmt"># ─── Crossover de 1 punto ────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">crossover</span>(<span class="var">p1</span>, <span class="var">p2</span>, <span class="var">prob</span>):
+    <span class="kw">if</span> <span class="fn">random.random</span>() <span class="op"><</span> <span class="var">prob</span>:
+        <span class="var">pt</span> = <span class="fn">random.randint</span>(<span class="num">1</span>, <span class="fn">len</span>(<span class="var">p1</span>) <span class="op">-</span> <span class="num">1</span>)
+        <span class="kw">return</span> <span class="var">p1</span>[:<span class="var">pt</span>] <span class="op">+</span> <span class="var">p2</span>[<span class="var">pt</span>:], <span class="var">p2</span>[:<span class="var">pt</span>] <span class="op">+</span> <span class="var">p1</span>[<span class="var">pt</span>:]
+    <span class="kw">return</span> <span class="var">p1</span>[:], <span class="var">p2</span>[:]            <span class="cmt"># sin cruce → clonar</span>
+
+<span class="cmt"># ─── Mutación binaria ────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">mutar</span>(<span class="var">ind</span>, <span class="var">prob</span>):
+    <span class="kw">return</span> [<span class="num">1</span> <span class="op">-</span> <span class="var">g</span> <span class="kw">if</span> <span class="fn">random.random</span>() <span class="op"><</span> <span class="var">prob</span> <span class="kw">else</span> <span class="var">g</span> <span class="kw">for</span> <span class="var">g</span> <span class="kw">in</span> <span class="var">ind</span>]
+
+<span class="cmt"># ─── Ciclo principal del AG ──────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">algoritmo_genetico</span>(<span class="var">params</span>=<span class="cls">PARAMS</span>, <span class="var">verbose</span>=<span class="kw">True</span>):
+    <span class="var">p</span>            = <span class="var">params</span>
+    <span class="var">pop</span>          = <span class="fn">inicializar</span>(<span class="var">p</span>[<span class="str">"N_INDIVIDUOS"</span>], <span class="var">p</span>[<span class="str">"N_GENES"</span>])
+    <span class="var">hist_max</span>     = []
+    <span class="var">hist_avg</span>     = []
+    <span class="var">mejor_global</span> = <span class="kw">None</span>
+
+    <span class="kw">for</span> <span class="var">gen</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">p</span>[<span class="str">"N_GENERACIONES"</span>]):
+        <span class="cmt"># Evaluar fitness</span>
+        <span class="var">fits</span>     = [<span class="fn">fitness</span>(<span class="var">ind</span>) <span class="kw">for</span> <span class="var">ind</span> <span class="kw">in</span> <span class="var">pop</span>]
+        <span class="var">f_max</span>    = <span class="fn">max</span>(<span class="var">fits</span>)
+        <span class="var">f_avg</span>    = <span class="fn">sum</span>(<span class="var">fits</span>) <span class="op">/</span> <span class="fn">len</span>(<span class="var">fits</span>)
+        <span class="var">mejor</span>    = <span class="var">pop</span>[<span class="var">fits</span>.<span class="fn">index</span>(<span class="var">f_max</span>)]
+
+        <span class="var">hist_max</span>.<span class="fn">append</span>(<span class="var">f_max</span>)
+        <span class="var">hist_avg</span>.<span class="fn">append</span>(<span class="var">f_avg</span>)
+
+        <span class="kw">if</span> <span class="var">mejor_global</span> <span class="kw">is</span> <span class="kw">None</span> <span class="kw">or</span> <span class="var">f_max</span> <span class="op">></span> <span class="fn">fitness</span>(<span class="var">mejor_global</span>):
+            <span class="var">mejor_global</span> = <span class="var">mejor</span>[:]
+
+        <span class="kw">if</span> <span class="var">verbose</span>:
+            <span class="var">x_val</span> = <span class="fn">bin_to_int</span>(<span class="var">mejor</span>)
+            <span class="fn">print</span>(<span class="fn">f</span><span class="str">"Gen {gen+1:3d}: mejor={mejor}  x={x_val}  f={f_max}  avg={f_avg:.1f}"</span>)
+
+        <span class="cmt"># Generar nueva población</span>
+        <span class="var">nueva_pop</span> = []
+        <span class="kw">while</span> <span class="fn">len</span>(<span class="var">nueva_pop</span>) <span class="op"><</span> <span class="fn">len</span>(<span class="var">pop</span>):
+            <span class="var">pa1</span> = <span class="fn">torneo</span>(<span class="var">pop</span>, <span class="var">p</span>[<span class="str">"K_TORNEO"</span>])
+            <span class="var">pa2</span> = <span class="fn">torneo</span>(<span class="var">pop</span>, <span class="var">p</span>[<span class="str">"K_TORNEO"</span>])
+            <span class="var">h1</span>, <span class="var">h2</span> = <span class="fn">crossover</span>(<span class="var">pa1</span>, <span class="var">pa2</span>, <span class="var">p</span>[<span class="str">"PROB_CROSSOVER"</span>])
+            <span class="var">nueva_pop</span>.<span class="fn">append</span>(<span class="fn">mutar</span>(<span class="var">h1</span>, <span class="var">p</span>[<span class="str">"PROB_MUTACION"</span>]))
+            <span class="kw">if</span> <span class="fn">len</span>(<span class="var">nueva_pop</span>) <span class="op"><</span> <span class="fn">len</span>(<span class="var">pop</span>):
+                <span class="var">nueva_pop</span>.<span class="fn">append</span>(<span class="fn">mutar</span>(<span class="var">h2</span>, <span class="var">p</span>[<span class="str">"PROB_MUTACION"</span>]))
+        <span class="var">pop</span> = <span class="var">nueva_pop</span>
+
+    <span class="var">x_best</span> = <span class="fn">bin_to_int</span>(<span class="var">mejor_global</span>)
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">"\n✓ Mejor solución: x={x_best}  f(x)={fitness(mejor_global)}  (óptimo: x=31, f=961)"</span>)
+    <span class="kw">return</span> <span class="var">mejor_global</span>, <span class="var">hist_max</span>, <span class="var">hist_avg</span>
+
+<span class="cmt"># ─── Gráfica de convergencia ─────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">graficar_convergencia</span>(<span class="var">hist_max</span>, <span class="var">hist_avg</span>):
+    <span class="var">gen</span> = <span class="fn">range</span>(<span class="num">1</span>, <span class="fn">len</span>(<span class="var">hist_max</span>) <span class="op">+</span> <span class="num">1</span>)
+    <span class="var">plt</span>.<span class="fn">figure</span>(<span class="var">figsize</span>=(<span class="num">10</span>, <span class="num">4</span>))
+    <span class="var">plt</span>.<span class="fn">plot</span>(<span class="var">gen</span>, <span class="var">hist_max</span>, <span class="var">color</span>=<span class="str">'#00e676'</span>, <span class="var">linewidth</span>=<span class="num">2</span>, <span class="var">label</span>=<span class="str">"Fitness máximo"</span>)
+    <span class="var">plt</span>.<span class="fn">plot</span>(<span class="var">gen</span>, <span class="var">hist_avg</span>, <span class="var">color</span>=<span class="str">'#00cfff'</span>, <span class="var">linewidth</span>=<span class="num">1.5</span>, <span class="var">linestyle</span>=<span class="str">'--'</span>, <span class="var">label</span>=<span class="str">"Fitness promedio"</span>)
+    <span class="var">plt</span>.<span class="fn">axhline</span>(<span class="num">961</span>, <span class="var">color</span>=<span class="str">'#ffaa00'</span>, <span class="var">linestyle</span>=<span class="str">':'</span>, <span class="var">label</span>=<span class="str">"Óptimo f(31)=961"</span>)
+    <span class="var">plt</span>.<span class="fn">xlabel</span>(<span class="str">"Generación"</span>); <span class="var">plt</span>.<span class="fn">ylabel</span>(<span class="str">"Fitness"</span>)
+    <span class="var">plt</span>.<span class="fn">title</span>(<span class="str">"Convergencia del AG — Maximizar x²"</span>)
+    <span class="var">plt</span>.<span class="fn">legend</span>(); <span class="var">plt</span>.<span class="fn">tight_layout</span>(); <span class="var">plt</span>.<span class="fn">show</span>()
+
+<span class="kw">if</span> <span class="var">__name__</span> <span class="op">==</span> <span class="str">"__main__"</span>:
+    <span class="fn">random.seed</span>(<span class="num">42</span>)
+    <span class="var">mejor</span>, <span class="var">h_max</span>, <span class="var">h_avg</span> = <span class="fn">algoritmo_genetico</span>()
+    <span class="fn">graficar_convergencia</span>(<span class="var">h_max</span>, <span class="var">h_avg</span>)</pre>
+    </div>
+
+    <div class="sim-panel">
+      <div class="sim-header">
+        <div class="sim-title"><div class="dot"></div>Simulador — AG Completo (Maximizar x²)</div>
+      </div>
+      <div class="sim-body">
+        <div class="controls">
+          <div class="ctrl-group">
+            <label>Población:</label>
+            <input type="range" min="4" max="20" value="10" step="2" id="r5-n" oninput="document.getElementById('r5-nv').textContent=this.value">
+            <span class="val-badge" id="r5-nv">10</span>
+          </div>
+          <div class="ctrl-group">
+            <label>Generaciones:</label>
+            <input type="range" min="5" max="50" value="20" step="5" id="r5-g" oninput="document.getElementById('r5-gv').textContent=this.value">
+            <span class="val-badge" id="r5-gv">20</span>
+          </div>
+          <div class="ctrl-group">
+            <label>Mutación:</label>
+            <input type="range" min="1" max="30" value="5" id="r5-m" oninput="document.getElementById('r5-mv').textContent=this.value+'%'">
+            <span class="val-badge" id="r5-mv">5%</span>
+          </div>
+          <button class="run-btn" onclick="runAG()">▶ Ejecutar AG</button>
+        </div>
+        <canvas id="canvas-ag" height="200"></canvas>
+        <div class="output-log" id="log-ag"><span class="log-muted">// Configura los parámetros y ejecuta el AG...</span></div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /container -->
+
+<footer>
+  <span>AG Labs</span> · Inteligencia Artificial II · Ingeniería de Sistemas
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// Utilidades comunes
+// ═══════════════════════════════════════════════════════════
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function randBit() { return Math.random() < 0.5 ? 0 : 1; }
+
+function newPop(n, g) {
+  return Array.from({length: n}, () => Array.from({length: g}, () => randBit()));
+}
+function fit(ind) { return ind.reduce((a, b) => a + b, 0); }
+
+function geneHTML(g, cls = '') {
+  return `<div class="gene ${cls}">${g}</div>`;
+}
+function chromHTML(ind, highlights = {}) {
+  return `<div class="ind-box">${ind.map((g, i) => geneHTML(g, highlights[i] || '')).join('')}</div>`;
+}
+function fitBar(f, max, label) {
+  const pct = max > 0 ? (f / max) * 100 : 0;
+  return `<div class="fitness-bar-wrap">
+    <div style="width:120px;background:var(--border);border-radius:4px;overflow:hidden;height:8px">
+      <div class="fitness-bar" style="width:${pct}%"></div>
+    </div>
+    <span class="fitness-val">${f}</span>
+    ${label}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// Copy code
+// ═══════════════════════════════════════════════════════════
+function copyCode(id, btn) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.innerText).then(() => {
+    btn.textContent = '[ copiado! ]';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '[ copiar ]'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// LAB 1 — Ruleta
+// ═══════════════════════════════════════════════════════════
+function selRuleta(pop) {
+  const fits = pop.map(fit);
+  const total = fits.reduce((a, b) => a + b, 0);
+  if (!total) return pop[Math.floor(Math.random() * pop.length)];
+  let pick = Math.random() * total, acc = 0;
+  for (let i = 0; i < pop.length; i++) { acc += fits[i]; if (acc >= pick) return pop[i]; }
+  return pop[pop.length - 1];
+}
+
+function runRuleta() {
+  const n = +document.getElementById('r1-n').value;
+  const g = +document.getElementById('r1-g').value;
+  const pop = newPop(n, g);
+  const fits = pop.map(fit);
+  const maxF = Math.max(...fits);
+  const total = fits.reduce((a, b) => a + b, 0);
+
+  let html = '<div class="label-sm" style="margin-bottom:8px">Población y fitness:</div>';
+  pop.forEach((ind, i) => {
+    const f = fits[i];
+    const prob = total > 0 ? ((f / total) * 100).toFixed(1) : '0.0';
+    html += `<div class="pop-row" style="margin-bottom:4px">
+      ${chromHTML(ind)}
+      ${fitBar(f, maxF, `<span class="label-sm" style="margin-left:4px">P=${prob}%</span>`)}
+    </div>`;
+  });
+
+  html += '<div style="margin-top:1rem"><div class="label-sm">Selecciones:</div><div class="pop-row" id="sel-results" style="flex-wrap:wrap;gap:6px;margin-top:6px"></div></div>';
+  document.getElementById('viz-ruleta').innerHTML = html;
+
+  const log = document.getElementById('log-ruleta');
+  let logHTML = '';
+  const selResults = [];
+  for (let s = 0; s < 5; s++) {
+    const sel = selRuleta(pop);
+    selResults.push(sel);
+    const idx = pop.findIndex(p => p.join('') === sel.join(''));
+    logHTML += `<span class="log-line"><span class="log-muted">seleccion ${s+1} →</span> <span class="log-cyan">[${sel.join('')}]</span> <span class="log-green">fitness=${fit(sel)}</span>  <span class="log-muted">individuo ${idx+1}</span></span>\n`;
+  }
+  log.innerHTML = logHTML;
+
+  const svg = buildRouletteSVG(fits, total);
+  document.getElementById('viz-ruleta').insertAdjacentHTML('afterbegin', svg);
+}
+
+function buildRouletteSVG(fits, total) {
+  const colors = ['#00e676','#00cfff','#ffaa00','#ff5252','#c792ea','#82aaff','#c3e88d','#f78c6c'];
+  let svg = `<svg class="roulette" width="160" height="160" viewBox="-1 -1 2 2" style="margin-bottom:12px">`;
+  let angle = -Math.PI / 2;
+  fits.forEach((f, i) => {
+    if (!f) return;
+    const slice = (f / total) * Math.PI * 2;
+    const x1 = Math.cos(angle), y1 = Math.sin(angle);
+    const x2 = Math.cos(angle + slice), y2 = Math.sin(angle + slice);
+    const large = slice > Math.PI ? 1 : 0;
+    svg += `<path d="M0,0 L${x1.toFixed(4)},${y1.toFixed(4)} A1,1,0,${large},1,${x2.toFixed(4)},${y2.toFixed(4)} Z" fill="${colors[i % colors.length]}" stroke="#080e14" stroke-width="0.02"/>`;
+    const midA = angle + slice / 2;
+    const tx = Math.cos(midA) * 0.65, ty = Math.sin(midA) * 0.65;
+    svg += `<text x="${tx.toFixed(3)}" y="${ty.toFixed(3)}" font-size="0.12" fill="#080e14" font-weight="bold" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;
+    angle += slice;
+  });
+  return svg + '</svg>';
+}
+
+// ═══════════════════════════════════════════════════════════
+// LAB 2 — Torneo
+// ═══════════════════════════════════════════════════════════
+function selTorneo(pop, k) {
+  const sample = [];
+  const used = new Set();
+  while (sample.length < Math.min(k, pop.length)) {
+    const i = rand(0, pop.length - 1);
+    if (!used.has(i)) { used.add(i); sample.push({ind: pop[i], idx: i}); }
+  }
+  return sample.reduce((best, cur) => fit(cur.ind) > fit(best.ind) ? cur : best);
+}
+
+function runTorneo() {
+  const n = +document.getElementById('r2-n').value;
+  const k = +document.getElementById('r2-k').value;
+  const g = 8;
+  const pop = newPop(n, g);
+  const fits = pop.map(fit);
+  const maxF = Math.max(...fits);
+
+  let html = '<div class="label-sm" style="margin-bottom:8px">Población:</div>';
+  pop.forEach((ind, i) => {
+    html += `<div class="pop-row" style="margin-bottom:4px">
+      <span class="label-sm" style="min-width:50px">Ind ${i+1}</span>
+      ${chromHTML(ind)}
+      ${fitBar(fits[i], maxF, '')}
+    </div>`;
+  });
+  document.getElementById('viz-torneo').innerHTML = html;
+
+  const log = document.getElementById('log-torneo');
+  let logHTML = `<span class="log-line log-muted">// k=${k} contendientes por torneo, 4 rondas\n\n</span>`;
+
+  for (let t = 0; t < 4; t++) {
+    const contendientes = [];
+    const used = new Set();
+    while (contendientes.length < Math.min(k, pop.length)) {
+      const i = rand(0, pop.length - 1);
+      if (!used.has(i)) { used.add(i); contendientes.push({ind: pop[i], idx: i}); }
+    }
+    const winner = contendientes.reduce((best, cur) => fit(cur.ind) > fit(best.ind) ? cur : best);
+    const ids = contendientes.map(c => `Ind${c.idx+1}(f=${fit(c.ind)})`).join(', ');
+    logHTML += `<span class="log-line"><span class="log-muted">Torneo ${t+1}:</span> <span class="log-cyan">[${ids}]</span>\n`;
+    logHTML += `<span class="log-line">  <span class="log-green">→ Ganador: Ind${winner.idx+1}  [${winner.ind.join('')}]  f=${fit(winner.ind)}</span>\n\n</span>`;
+  }
+  log.innerHTML = logHTML;
+}
+
+// ═══════════════════════════════════════════════════════════
+// LAB 3 — Crossover
+// ═══════════════════════════════════════════════════════════
+function runCrossover() {
+  const g = +document.getElementById('r3-g').value;
+  const p1 = Array.from({length: g}, () => randBit());
+  const p2 = Array.from({length: g}, () => randBit());
+
+  const pt1 = rand(1, g - 1);
+  const h1_1p = [...p1.slice(0, pt1), ...p2.slice(pt1)];
+  const h2_1p = [...p2.slice(0, pt1), ...p1.slice(pt1)];
+
+  const pt2a = rand(1, g - 2);
+  const pt2b = rand(pt2a + 1, g - 1);
+  const h1_2p = [...p1.slice(0, pt2a), ...p2.slice(pt2a, pt2b), ...p1.slice(pt2b)];
+  const h2_2p = [...p2.slice(0, pt2a), ...p1.slice(pt2a, pt2b), ...p2.slice(pt2b)];
+
+  const mask = Array.from({length: g}, () => Math.random() < 0.5 ? 1 : 0);
+  const h1_u = p1.map((b, i) => mask[i] ? p2[i] : b);
+  const h2_u = p2.map((b, i) => mask[i] ? p1[i] : b);
+
+  function hl1p(i) { return i >= pt1 ? 'cross' : ''; }
+  function hl2p(i) { return i >= pt2a && i < pt2b ? 'cross' : ''; }
+  function hlU(i)  { return mask[i] ? 'cross' : ''; }
+
+  const sections = [
+    { title: `Crossover 1 punto (corte en ${pt1})`, rows: [
+      { label: 'Padre 1', ind: p1, hls: {} },
+      { label: 'Padre 2', ind: p2, hls: {} },
+      { label: 'Hijo 1',  ind: h1_1p, hls: Object.fromEntries(h1_1p.map((_, i) => [i, hl1p(i)])) },
+      { label: 'Hijo 2',  ind: h2_1p, hls: Object.fromEntries(h2_1p.map((_, i) => [i, hl1p(i)])) },
+    ]},
+    { title: `Crossover 2 puntos (cortes en ${pt2a}, ${pt2b})`, rows: [
+      { label: 'Padre 1', ind: p1, hls: {} },
+      { label: 'Padre 2', ind: p2, hls: {} },
+      { label: 'Hijo 1',  ind: h1_2p, hls: Object.fromEntries(h1_2p.map((_, i) => [i, hl2p(i)])) },
+      { label: 'Hijo 2',  ind: h2_2p, hls: Object.fromEntries(h2_2p.map((_, i) => [i, hl2p(i)])) },
+    ]},
+    { title: `Crossover Uniforme (máscara: [${mask.join(',')}])`, rows: [
+      { label: 'Padre 1', ind: p1, hls: {} },
+      { label: 'Padre 2', ind: p2, hls: {} },
+      { label: 'Hijo 1',  ind: h1_u, hls: Object.fromEntries(h1_u.map((_, i) => [i, hlU(i)])) },
+      { label: 'Hijo 2',  ind: h2_u, hls: Object.fromEntries(h2_u.map((_, i) => [i, hlU(i)])) },
+    ]},
+  ];
+
+  let html = '';
+  sections.forEach(sec => {
+    html += `<div style="margin-bottom:1.2rem"><div class="label-sm" style="margin-bottom:8px">${sec.title}</div>`;
+    sec.rows.forEach(row => {
+      html += `<div class="pop-row" style="margin-bottom:4px align-items:center">
+        <span class="label-sm" style="min-width:55px">${row.label}</span>
+        ${chromHTML(row.ind, row.hls)}
+        <span class="label-sm" style="margin-left:8px">f=${fit(row.ind)}</span>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('viz-crossover').innerHTML = html;
+
+  const log = document.getElementById('log-crossover');
+  log.innerHTML = `<span class="log-line log-muted">Padre 1: [${p1.join('')}]  f=${fit(p1)}</span>\n` +
+    `<span class="log-line log-muted">Padre 2: [${p2.join('')}]  f=${fit(p2)}\n\n</span>` +
+    `<span class="log-line"><span class="log-cyan">1 punto </span>  h1=${h1_1p.join('')} f=${fit(h1_1p)} | h2=${h2_1p.join('')} f=${fit(h2_1p)}</span>\n` +
+    `<span class="log-line"><span class="log-cyan">2 puntos</span>  h1=${h1_2p.join('')} f=${fit(h1_2p)} | h2=${h2_2p.join('')} f=${fit(h2_2p)}</span>\n` +
+    `<span class="log-line"><span class="log-cyan">Uniforme</span>  h1=${h1_u.join('')} f=${fit(h1_u)} | h2=${h2_u.join('')} f=${fit(h2_u)}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// LAB 4 — Mutación
+// ═══════════════════════════════════════════════════════════
+function runMutacion() {
+  const g = +document.getElementById('r4-g').value;
+  const probPct = +document.getElementById('r4-p').value;
+  const prob = probPct / 100;
+  const ind = Array.from({length: g}, () => randBit());
+  const mutated = ind.map(b => Math.random() < prob ? (1 - b) : b);
+  const changed = ind.map((b, i) => b !== mutated[i]);
+
+  const origHls = {};
+  const mutHls = {};
+  changed.forEach((c, i) => { if (c) { origHls[i] = 'hi'; mutHls[i] = 'mut'; }});
+
+  let html = `<div class="label-sm" style="margin-bottom:8px">Individuo (prob_mut=${prob.toFixed(2)}):</div>
+  <div class="pop-row" style="margin-bottom:8px">
+    <span class="label-sm" style="min-width:70px">Original</span>
+    ${chromHTML(ind, origHls)}
+    <span class="label-sm" style="margin-left:8px">f=${fit(ind)}</span>
+  </div>
+  <div class="pop-row">
+    <span class="label-sm" style="min-width:70px">Mutado</span>
+    ${chromHTML(mutated, mutHls)}
+    <span class="label-sm" style="margin-left:8px">f=${fit(mutated)}</span>
+  </div>`;
+
+  const nChanged = changed.filter(Boolean).length;
+  html += `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <span class="selected-tag">${nChanged} gen${nChanged !== 1 ? 'es' : ''} mutado${nChanged !== 1 ? 's' : ''}</span>
+    <span class="label-sm" style="align-self:center">Posiciones: [${changed.map((c,i) => c ? i : null).filter(x => x !== null).join(', ') || '—'}]</span>
+  </div>`;
+
+  document.getElementById('viz-mutacion').innerHTML = html;
+
+  const log = document.getElementById('log-mutacion');
+  const delta = fit(mutated) - fit(ind);
+  const sign = delta > 0 ? '+' : '';
+  log.innerHTML = `<span class="log-line log-muted">// prob_mut = ${prob.toFixed(2)}  →  esperado ~${(g * prob).toFixed(1)} cambios</span>\n\n` +
+    `<span class="log-line">Original: <span class="log-cyan">[${ind.join('')}]</span>  f=${fit(ind)}</span>\n` +
+    `<span class="log-line">Mutado  : <span class="log-green">[${mutated.join('')}]</span>  f=${fit(mutated)}  <span class="${delta >= 0 ? 'log-green' : 'log-warn'}">(Δ=${sign}${delta})</span></span>\n` +
+    `<span class="log-line log-muted">Genes mutados: ${nChanged}/${g}  →  [${changed.map((c,i)=>c?i:null).filter(x=>x!==null).join(', ')||'ninguno'}]</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// LAB 5 — AG Completo
+// ═══════════════════════════════════════════════════════════
+function binToInt(ind) { return parseInt(ind.join(''), 2); }
+function fitnessX2(ind) { const x = binToInt(ind); return x * x; }
+
+function torneo(pop, k) {
+  const sample = [];
+  const used = new Set();
+  while (sample.length < Math.min(k, pop.length)) {
+    const i = rand(0, pop.length - 1);
+    if (!used.has(i)) { used.add(i); sample.push(pop[i]); }
+  }
+  return sample.reduce((best, cur) => fitnessX2(cur) > fitnessX2(best) ? cur : best);
+}
+
+function crossoverAG(p1, p2, prob) {
+  if (Math.random() < prob) {
+    const pt = rand(1, p1.length - 1);
+    return [[...p1.slice(0, pt), ...p2.slice(pt)], [...p2.slice(0, pt), ...p1.slice(pt)]];
+  }
+  return [[...p1], [...p2]];
+}
+
+function mutarAG(ind, prob) {
+  return ind.map(g => Math.random() < prob ? (1 - g) : g);
+}
+
+function runAG() {
+  const nInd = +document.getElementById('r5-n').value;
+  const nGen = +document.getElementById('r5-g').value;
+  const probMut = +document.getElementById('r5-m').value / 100;
+  const GENES = 5;
+  const PROB_CROSS = 0.8;
+  const K = 3;
+
+  let pop = newPop(nInd, GENES).map(ind => ind.map((_, i) => rand(0, 1)));
+  const histMax = [], histAvg = [];
+  let bestEver = null;
+  let logHTML = `<span class="log-green">// AG iniciado  N=${nInd}  Gen=${nGen}  mut=${(probMut*100).toFixed(0)}%\n\n</span>`;
+
+  for (let g = 0; g < nGen; g++) {
+    const fits = pop.map(fitnessX2);
+    const fMax = Math.max(...fits);
+    const fAvg = fits.reduce((a, b) => a + b, 0) / fits.length;
+    const best = pop[fits.indexOf(fMax)];
+    if (!bestEver || fMax > fitnessX2(bestEver)) bestEver = [...best];
+    histMax.push(fMax);
+    histAvg.push(fAvg);
+
+    if (g < 5 || g === nGen - 1) {
+      logHTML += `<span class="log-line"><span class="log-muted">Gen ${String(g+1).padStart(3)}:</span> <span class="log-cyan">x=${binToInt(best)}</span>  <span class="log-green">f=${fMax}</span>  avg=${fAvg.toFixed(0)}</span>\n`;
+    } else if (g === 5) {
+      logHTML += `<span class="log-line log-muted">...\n</span>`;
+    }
+
+    const newPop2 = [];
+    while (newPop2.length < pop.length) {
+      const pa1 = torneo(pop, K), pa2 = torneo(pop, K);
+      const [h1, h2] = crossoverAG(pa1, pa2, PROB_CROSS);
+      newPop2.push(mutarAG(h1, probMut));
+      if (newPop2.length < pop.length) newPop2.push(mutarAG(h2, probMut));
+    }
+    pop = newPop2;
+  }
+
+  const xBest = binToInt(bestEver);
+  logHTML += `\n<span class="log-green">✓ Mejor solución: x=${xBest}  f(x)=${fitnessX2(bestEver)}  (óptimo: x=31, f=961)</span>`;
+  document.getElementById('log-ag').innerHTML = logHTML;
+
+  drawConvergence(histMax, histAvg);
+}
+
+function drawConvergence(histMax, histAvg) {
+  const canvas = document.getElementById('canvas-ag');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 600;
+  const H = 200;
+  canvas.width = W;
+  canvas.height = H;
+
+  ctx.fillStyle = '#060d16';
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = { t: 20, r: 20, b: 30, l: 50 };
+  const w = W - pad.l - pad.r;
+  const h = H - pad.t - pad.b;
+  const maxVal = 961;
+  const n = histMax.length;
+
+  // Grid
+  ctx.strokeStyle = '#1e3050';
+  ctx.lineWidth = 0.5;
+  [0, 0.25, 0.5, 0.75, 1].forEach(p => {
+    const y = pad.t + h * (1 - p);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+    ctx.fillStyle = '#6b8aaa'; ctx.font = '10px JetBrains Mono';
+    ctx.fillText(Math.round(p * maxVal), 2, y + 4);
+  });
+
+  // Optimal line
+  const optY = pad.t + h * (1 - 961 / maxVal);
+  ctx.strokeStyle = '#ffaa0055'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, optY); ctx.lineTo(pad.l + w, optY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Avg line
+  ctx.strokeStyle = '#00cfff'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  histAvg.forEach((v, i) => {
+    const x = pad.l + (i / (n - 1)) * w;
+    const y = pad.t + h * (1 - v / maxVal);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Max line
+  ctx.strokeStyle = '#00e676'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  histMax.forEach((v, i) => {
+    const x = pad.l + (i / (n - 1)) * w;
+    const y = pad.t + h * (1 - v / maxVal);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // X axis labels
+  ctx.fillStyle = '#6b8aaa'; ctx.font = '10px JetBrains Mono';
+  [0, 0.5, 1].forEach(p => {
+    const i = Math.round(p * (n - 1));
+    const x = pad.l + p * w;
+    ctx.fillText(`G${i + 1}`, x - 8, H - 8);
+  });
+
+  // Legend
+  ctx.fillStyle = '#00e676'; ctx.fillRect(W - 120, 8, 12, 3);
+  ctx.fillStyle = '#00e676'; ctx.font = '10px JetBrains Mono'; ctx.fillText('máximo', W - 104, 13);
+  ctx.fillStyle = '#00cfff'; ctx.fillRect(W - 120, 22, 12, 3);
+  ctx.fillStyle = '#00cfff'; ctx.fillText('promedio', W - 104, 27);
+}
+
+// ═══════════════════════════════════════════════════════════
+// DNA grid animation
+// ═══════════════════════════════════════════════════════════
+(function initDNA() {
+  const grid = document.getElementById('dnaGrid');
+  const bits = ['0','1'];
+  for (let i = 0; i < 64; i++) {
+    const d = document.createElement('div');
+    d.className = 'dna-cell' + (Math.random() < 0.3 ? ' lit' : '');
+    d.textContent = bits[Math.floor(Math.random() * 2)];
+    d.style.animationDelay = (Math.random() * 3) + 's';
+    grid.appendChild(d);
+  }
+  setInterval(() => {
+    const cells = grid.querySelectorAll('.dna-cell');
+    const r = cells[Math.floor(Math.random() * cells.length)];
+    r.classList.toggle('lit');
+    r.textContent = bits[Math.floor(Math.random() * 2)];
+  }, 200);
+})();
+
+// Nav active highlight
+document.querySelectorAll('nav a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
